@@ -62,7 +62,7 @@ Issue #20 remains the automated source for current SEO findings. AIPT-0009 attac
 - No production application code is changed by the roadmap bootstrap.
 - Existing issue bodies/labels are preserved; desired labels are unioned rather than destructive replacement.
 - Existing milestone is reconciled by exact title instead of duplicated.
-- The script refuses mutation outside `sysmoai/AI-Premium-Tools` or from a non-`main` ref.
+- The script refuses mutation outside `sysmoai-hq/AI-Premium-Tools` or from a non-`main` ref.
 - No secret value is stored or logged.
 
 ## Acceptance
