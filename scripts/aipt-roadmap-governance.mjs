@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const mode = process.argv.includes('--apply') ? 'apply' : 'check';
-const expectedRepo = 'sysmoai/AI-Premium-Tools';
+const expectedRepo = 'sysmoai-hq/AI-Premium-Tools';
 const repository = process.env.GITHUB_REPOSITORY || expectedRepo;
 
 const milestone = {

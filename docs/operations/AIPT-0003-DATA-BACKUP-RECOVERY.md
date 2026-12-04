@@ -35,7 +35,7 @@ The endpoint requires:
 
 - issuer: `https://token.actions.githubusercontent.com`
 - audience: `aipt-production-backup`
-- repository: `sysmoai/AI-Premium-Tools`
+- repository: `sysmoai-hq/AI-Premium-Tools` (the OIDC `repository` claim; it changed with the Dec 2026 move, the ID did not)
 - immutable repository ID: `1239441399`
 - workflow identity: `.github/workflows/aipt-production-backup.yml`
 - accepted production ref: `refs/heads/main`
