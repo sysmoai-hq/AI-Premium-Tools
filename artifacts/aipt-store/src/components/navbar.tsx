@@ -128,6 +128,7 @@ export default function Navbar({ cartCount }: NavbarProps) {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/products", label: "All Tools" },
+    { href: "/ai-tools-guide", label: "AI Tools Guide" },
   ];
 
   const Ann = ANNOUNCEMENTS[annIdx];

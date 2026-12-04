@@ -1,3 +1,5 @@
+import { GUIDE_CATEGORIES, GUIDE_NEEDS, GUIDE_TOOLS } from "./ai-tools-guide-routes";
+import { GUIDE_BASE, guideMeta } from "./ai-tools-guide-seo";
 import { isCommerciallyValidProduct } from "./commercial-policy";
 import { productSeo } from "./product-seo";
 import { isKnownProductSlug, loadSlugOwners, ownedSlug } from "./product-slugs";
@@ -88,6 +90,32 @@ const SITEMAP_PATHS = Object.entries(STATIC_PAGES)
   .filter(([, meta]) => meta.index)
   .map(([path]) => path);
 
+// AI Tools Guide: the hub, task, category and need pages are indexable; tool pages are noindex and
+// never listed. The keys come from functions/lib/ai-tools-guide-routes.ts (generated from UTSHO).
+const GUIDE_SITEMAP_PATHS = [
+  GUIDE_BASE,
+  `${GUIDE_BASE}/tasks`,
+  ...Object.keys(GUIDE_CATEGORIES).map((key) => `${GUIDE_BASE}/category/${key}`),
+  ...Object.keys(GUIDE_NEEDS).map((key) => `${GUIDE_BASE}/need/${key}`),
+];
+
+const GUIDE_TABLES = { category: GUIDE_CATEGORIES, need: GUIDE_NEEDS, tool: GUIDE_TOOLS } as const;
+
+/** null when the path is outside the guide; NOT_FOUND for an unknown guide page. */
+function resolveGuidePage(pathname: string): Resolved | null {
+  if (pathname !== GUIDE_BASE && !pathname.startsWith(`${GUIDE_BASE}/`)) return null;
+  if (pathname === GUIDE_BASE) return { status: 200, meta: guideMeta("hub"), canonicalPath: pathname };
+  if (pathname === `${GUIDE_BASE}/tasks`) return { status: 200, meta: guideMeta("tasks"), canonicalPath: pathname };
+  const match = /^\/ai-tools-guide\/(category|need|tool)\/([a-z0-9-]{1,80})$/.exec(pathname);
+  if (!match) return NOT_FOUND;
+  const kind = match[1] as keyof typeof GUIDE_TABLES;
+  const table: Readonly<Record<string, string>> = GUIDE_TABLES[kind];
+  // Own keys only: "constructor" and friends must not count as guide pages.
+  if (!Object.prototype.hasOwnProperty.call(table, match[2])) return NOT_FOUND;
+  const meta = guideMeta(kind, table[match[2]]);
+  return { status: 200, meta, canonicalPath: meta.index ? pathname : null };
+}
+
 type ProductRow = {
   id: number;
   name: string;
@@ -131,6 +159,9 @@ function productPage(row: { name: string; price_bdt: number }, canonicalPath: st
 async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> {
   const known = STATIC_PAGES[pathname];
   if (known) return { status: 200, meta: known, canonicalPath: known.index ? pathname : null };
+
+  const guide = resolveGuidePage(pathname);
+  if (guide) return guide;
 
   // Only the canonical decimal form (no leading zeros) is a product URL;
   // /products/01 etc. are 404 so they can never become duplicate indexable URLs.
@@ -204,7 +235,7 @@ async function sitemap(db: D1Database): Promise<Response> {
   const body =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    [...SITEMAP_PATHS, ...productPaths].map((p) => `  <url><loc>${escapeXml(SITE_ORIGIN + p)}</loc></url>`).join("\n") +
+    [...SITEMAP_PATHS, ...GUIDE_SITEMAP_PATHS, ...productPaths].map((p) => `  <url><loc>${escapeXml(SITE_ORIGIN + p)}</loc></url>`).join("\n") +
     `\n</urlset>\n`;
   return new Response(body, {
     headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" },
