@@ -43,7 +43,7 @@ function Prices({ tool, lang, priceNote }: { tool: GuideToolFull; lang: Lang; pr
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">{t("plan", lang)}</th>
                   <th className="px-4 py-2.5 font-semibold">{t("price", lang)}</th>
-                  <th className="px-4 py-2.5 font-semibold">{t("aboutTaka", lang)}</th>
+                  <th className="px-4 py-2.5 font-semibold hidden sm:table-cell">{t("aboutTaka", lang)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -62,8 +62,13 @@ function Prices({ tool, lang, priceNote }: { tool: GuideToolFull; lang: Lang; pr
                           {t("yearlyNote", lang, { usd: num(plan.usdYearlyPerMonth, lang) })}
                         </div>
                       )}
+                      {takaEstimate(plan, lang) && (
+                        <div className="text-xs text-muted-foreground sm:hidden">{takaEstimate(plan, lang)}</div>
+                      )}
                     </td>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">{takaEstimate(plan, lang) || "—"}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground hidden sm:table-cell">
+                      {takaEstimate(plan, lang) || "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
