@@ -207,7 +207,7 @@ export default function Faq() {
                       <AccordionTrigger className="text-left text-sm font-semibold" data-testid={`faq-q-${group.title.toLowerCase().replace(/\s+/g, "-")}-${i}`}>
                         {item.q}
                       </AccordionTrigger>
-                      <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                      <AccordionContent forceMount className="text-sm text-muted-foreground leading-relaxed">
                         {item.a}
                       </AccordionContent>
                     </AccordionItem>

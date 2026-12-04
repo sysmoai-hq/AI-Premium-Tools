@@ -41,6 +41,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useSeo } from "@/hooks/use-seo";
 import { SITE_URL } from "@/config/site";
+import { ORGANIZATION_ID, providerBrand } from "@/lib/structured-data";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { ProductLogoBanner, getProductGradient } from "@/components/product-logo-banner";
 import { productPath, resolveProductId } from "@/lib/product-path";
@@ -161,7 +162,7 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
     return Math.round((sum / realReviews.length) * 10) / 10;
   }, [realReviews]);
 
-  // ─── SEO: per-product meta + Google-2024-compliant Product / Breadcrumb / FAQ JSON-LD ───
+  // ─── SEO: per-product meta + Google-2024-compliant Product / Breadcrumb JSON-LD ───
   const ORIGIN = typeof window !== "undefined" ? window.location.origin : SITE_URL;
   const productUrl = product ? `${ORIGIN}${productPath(product)}` : ORIGIN;
   const fallbackOg = `${ORIGIN}/opengraph.jpg`;
@@ -181,6 +182,7 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
   const seoKeywords = product
     ? `${product.name}, ${product.name} Bangladesh, ${product.name} price BDT, buy ${product.name} bKash, ${product.category_name ?? "AI tools"} Bangladesh, AI subscription BD, AIPT`
     : undefined;
+  const brandName = providerBrand(product?.name);
 
   const jsonLd: Array<Record<string, unknown>> | null = product
     ? [
@@ -193,11 +195,9 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
           image: [productImage],
           sku: `AIPT-${product.id}`,
           productID: `AIPT-${product.id}`,
-          mpn: `AIPT-${product.id}`,
           category: product.category_name,
           url: productUrl,
-          inLanguage: ["en", "bn"],
-          brand: { "@type": "Brand", name: "AIPT" },
+          ...(brandName ? { brand: { "@type": "Brand", name: brandName } } : {}),
           offers: {
             "@type": "Offer",
             "@id": `${productUrl}#offer`,
@@ -212,6 +212,7 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
             itemCondition: "https://schema.org/NewCondition",
             seller: {
               "@type": "Organization",
+              "@id": ORGANIZATION_ID,
               name: "AIPT — AI Premium Tools",
               url: ORIGIN,
             },
@@ -273,15 +274,6 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
               item: productUrl,
             },
           ],
-        },
-        {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: getFaqItems(product.name).map(item => ({
-            "@type": "Question",
-            name: item.q,
-            acceptedAnswer: { "@type": "Answer", text: item.a },
-          })),
         },
       ]
     : null;

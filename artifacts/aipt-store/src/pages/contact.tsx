@@ -3,6 +3,7 @@ import { MessageCircle, Mail, Clock, MapPin } from "lucide-react";
 import { useSeo } from "@/hooks/use-seo";
 import { WHATSAPP_URL } from "@/config/contact";
 import { SITE_URL as ORIGIN } from "@/config/site";
+import { ORGANIZATION_ID } from "@/lib/structured-data";
 
 export default function Contact() {
   useSeo({
@@ -20,6 +21,7 @@ export default function Contact() {
         inLanguage: ["en", "bn"],
         mainEntity: {
           "@type": "Organization",
+          "@id": ORGANIZATION_ID,
           name: "AIPT — AI Premium Tools",
           email: "admin@aipremium.tools",
           areaServed: "BD",
