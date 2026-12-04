@@ -57,9 +57,9 @@ pages, `index.css`, any existing copy.
 
 ## Rollback
 
-Revert the guide's commits from this change. Keep the two repository-name fixes in the same pull request
-(`0f57f0c`, `efa5849`): they are not part of the guide, and reverting them would break CI and the production
-backups again. The guide has no database writes; removing it removes only static files, five routes and two
+Revert the guide's commits from this change. Keep commit `0f57f0c` (the isolation guard expects the repository's
+new name; PR #839 carries the same line): it is not part of the guide, and reverting it would make CI refuse
+every pull request again. The guide has no database writes; removing it removes only static files, five routes and two
 links. Roll back if a guide page breaks the storefront, a claim guard fails after a
 data refresh, or the owner withdraws approval.
 
