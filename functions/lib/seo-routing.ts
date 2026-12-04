@@ -266,7 +266,6 @@ function productPage(row: { name: string; price_bdt: number }, canonicalPath: st
   };
 }
 
-/** Static page fallback; /products also lists every sellable product (the list is dropped, not the page, if D1 fails). */
 /** The /products list is optional content: if D1 is slower than this, the page is served without it. */
 export const PRODUCTS_LIST_TIMEOUT_MS = 300;
 
@@ -278,6 +277,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
+/** Static page fallback; /products also lists every sellable product (the list is dropped, not the page, if D1 fails). */
 async function staticPageFallback(db: D1Database, pathname: string, meta: PageMeta): Promise<Fallback | undefined> {
   if (!meta.index || !meta.heading) return undefined;
   if (pathname !== "/products") return { heading: meta.heading };
