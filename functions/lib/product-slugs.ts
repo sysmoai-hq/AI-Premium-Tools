@@ -26,8 +26,16 @@ export async function loadSlugOwners(db: D1Database): Promise<Map<string, SlugPr
   const rows = await db
     .prepare("SELECT id, name, price_bdt, is_active, commercial_state FROM products WHERE is_active = 1 ORDER BY id")
     .all<SlugProductRow>();
-  const owners = new Map<string, SlugProductRow>();
-  for (const row of rows.results ?? []) {
+  return slugOwnersFromRows(rows.results ?? []);
+}
+
+/**
+ * The slug-owner map built from rows already loaded (any order), so a caller that has the
+ * active products in hand does not query D1 again. Same rules as loadSlugOwners.
+ */
+export function slugOwnersFromRows<T extends SlugProductRow>(rows: readonly T[]): Map<string, T> {
+  const owners = new Map<string, T>();
+  for (const row of rows) {
     if (!isCommerciallyValidProduct(row)) continue;
     const slug = findCommercialRule(row.name)?.id;
     if (!slug) continue;

@@ -1,29 +1,30 @@
 // @vitest-environment node
 // Synthetic tests for functions/lib/seo-routing.ts (PR #764 + follow-up).
 // No network, no D1, no Cloudflare: D1 and HTMLRewriter are in-memory mocks.
+import { readFileSync } from "node:fs";
 import { test, expect } from "vitest";
-import { handlePageRequest } from "../../../../functions/lib/seo-routing";
+import { PRODUCTS_LIST_TIMEOUT_MS, handlePageRequest } from "../../../../functions/lib/seo-routing";
 import { productSeo } from "../../../../functions/lib/product-seo";
 import { AIPT_COMMERCIAL_RULES } from "../../../../functions/lib/commercial-policy";
-import { GUIDE_CATEGORIES, GUIDE_TOOLS } from "../../../../functions/lib/ai-tools-guide-routes";
+import { GUIDE_CATEGORIES, GUIDE_NEEDS, GUIDE_TOOLS } from "../../../../functions/lib/ai-tools-guide-routes";
 import { guideMeta } from "../../../../functions/lib/ai-tools-guide-seo";
 import { productPath, resolveProductId } from "../lib/product-path";
 
 // --- HTMLRewriter mock: runs each element handler once against a recording element
 // (per comma-separated selector) and leaves the body untouched. `lastWrite` holds what
-// the most recent transform() wrote: inner content and attributes by selector.
-type Written = { inner: Record<string, string>; attrs: Record<string, Record<string, string>>; appended: string[] };
+// the most recent transform() wrote: inner content (and its options) and attributes by selector.
+type Written = { inner: Record<string, string>; innerOptions: Record<string, unknown>; attrs: Record<string, Record<string, string>>; appended: string[] };
 const rewrites: string[] = [];
 let lastWrite: Written | undefined;
 (globalThis as any).HTMLRewriter = class {
   private handlers: Array<[string, any]> = [];
   on(selector: string, h: any) { rewrites.push(selector); this.handlers.push([selector, h]); return this; }
   transform(r: Response) {
-    const w: Written = { inner: {}, attrs: {}, appended: [] };
+    const w: Written = { inner: {}, innerOptions: {}, attrs: {}, appended: [] };
     for (const [selector, h] of this.handlers) {
       for (const sel of selector.split(/,\s*/)) {
         h.element?.({
-          setInnerContent: (content: string) => { w.inner[sel] = content; },
+          setInnerContent: (content: string, options?: unknown) => { w.inner[sel] = content; w.innerOptions[sel] = options; },
           setAttribute: (name: string, value: string) => { (w.attrs[sel] ??= {})[name] = value; },
           append: (content: string) => { w.appended.push(content); },
         });
@@ -48,7 +49,9 @@ const ROWS: Row[] = [
 
 function mockDb(fail = false, rows: Row[] = ROWS): any {
   return {
+    calls: 0, // number of prepare() calls, i.e. D1 queries
     prepare(sql: string) {
+      this.calls++;
       if (fail) throw new Error("D1 unavailable");
       return {
         bind: (id: number) => ({ first: async () => rows.find((r) => r.id === id) ?? null }),
@@ -246,6 +249,7 @@ test("static page fallback: one H1, the meta description and plain links to the 
   expect(root).toContain("<p>About AIPT, a Bangladesh-based store for selected premium AI subscriptions priced in BDT.</p>");
   for (const href of SITE_HREFS) expect(root, href).toContain(`<a href="${href}">`);
   expect(root!.startsWith("<main")).toBe(true);
+  expect(w!.innerOptions[ROOT]).toEqual({ html: true }); // markup, not escaped text
   expect(w!.attrs['meta[name="description"]'].content).toContain("About AIPT");
 });
 
@@ -287,6 +291,30 @@ test("/products fallback links every sellable product and nothing else", async (
   expect(root!.match(/<li>/g)?.length).toBe(2);
   for (const id of [1, 2, 3, 4]) expect(root!.includes(`href="/products/${id}"`), `product ${id}`).toBe(false);
   expect(root).not.toContain("Shared");
+});
+
+test("/products list costs one D1 query (slug owners come from the same rows)", async () => {
+  const db = mockDb();
+  await render("/products", db);
+  expect(db.calls).toBe(1);
+});
+
+test("/products is served without the list when D1 is slower than the timeout", async () => {
+  const slow: any = { prepare: () => ({ all: () => new Promise(() => {}) }) }; // never answers
+  const orig = console.error; console.error = () => {};
+  try {
+    const started = Date.now();
+    const { r, root } = await render("/products", slow);
+    expect(Date.now() - started).toBeLessThan(PRODUCTS_LIST_TIMEOUT_MS + 1000);
+    expect(r.status).toBe(200);
+    expect(root).toContain("<h1>All AI Tools</h1>");
+    expect(root).not.toContain("<li>");
+  } finally { console.error = orig; }
+});
+
+test("the storefront shell still has the empty #root the rewriter targets", () => {
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  expect(html).toContain('<div id="root"></div>');
 });
 
 test("/products still renders (without the list) when D1 is down", async () => {
@@ -331,4 +359,10 @@ test("guide pages: H1, the guide intro and a link back to the hub", async () => 
   expect(category.root).toContain(`<h1>${name.replace(/&/g, "&amp;")}</h1>`);
   expect(category.root).toContain('<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/ai-tools-guide">AI Tools Guide</a>');
   expect(category.root!).not.toMatch(BANNED_CLAIMS);
+
+  // Same H1s as the app: need pages use the need name as written; the tasks page "Real-life tasks".
+  const [needKey, needName] = Object.entries(GUIDE_NEEDS)[0];
+  const need = await render(`/ai-tools-guide/need/${needKey}`);
+  expect(need.root).toContain(`<h1>${needName.replace(/&/g, "&amp;")}</h1>`);
+  expect((await render("/ai-tools-guide/tasks")).root).toContain("<h1>Real-life tasks</h1>");
 });

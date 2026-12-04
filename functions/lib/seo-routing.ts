@@ -2,7 +2,7 @@ import { GUIDE_CATEGORIES, GUIDE_NEEDS, GUIDE_TOOLS } from "./ai-tools-guide-rou
 import { GUIDE_BASE, guideMeta } from "./ai-tools-guide-seo";
 import { isCommerciallyValidProduct } from "./commercial-policy";
 import { bdtPrice, productSeo } from "./product-seo";
-import { isKnownProductSlug, loadSlugOwners, ownedSlug } from "./product-slugs";
+import { isKnownProductSlug, loadSlugOwners, ownedSlug, slugOwnersFromRows } from "./product-slugs";
 
 /**
  * Server-side SEO routing for the storefront SPA.
@@ -131,7 +131,7 @@ function resolveGuidePage(pathname: string): Resolved | null {
   }
   if (pathname === `${GUIDE_BASE}/tasks`) {
     const meta = guideMeta("tasks");
-    return { status: 200, meta, canonicalPath: pathname, fallback: guideFallback(meta, "Real-life AI tasks for students & freelancers") };
+    return { status: 200, meta, canonicalPath: pathname, fallback: guideFallback(meta, "Real-life tasks") };
   }
   const match = /^\/ai-tools-guide\/(category|need|tool)\/([a-z0-9-]{1,80})$/.exec(pathname);
   if (!match) return NOT_FOUND;
@@ -141,8 +141,8 @@ function resolveGuidePage(pathname: string): Resolved | null {
   if (!Object.prototype.hasOwnProperty.call(table, match[2])) return NOT_FOUND;
   const name = table[match[2]];
   const meta = guideMeta(kind, name);
-  const heading = kind === "need" ? `AI tools: ${name}` : name;
-  return { status: 200, meta, canonicalPath: meta.index ? pathname : null, fallback: guideFallback(meta, heading) };
+  // The H1 is the entry name, as the app renders it (GuideListPage).
+  return { status: 200, meta, canonicalPath: meta.index ? pathname : null, fallback: guideFallback(meta, name) };
 }
 
 type ProductRow = {
@@ -243,7 +243,8 @@ async function listSellableProducts(db: D1Database): Promise<Array<{ row: Produc
   const rows = await db
     .prepare("SELECT id, name, price_bdt, is_active, commercial_state FROM products WHERE is_active = 1 ORDER BY category_id, sort_order, id")
     .all<ProductRow>();
-  const owners = await loadSlugOwners(db);
+  // One query: the slug owners come from the same active rows (the lowest id owns a slug).
+  const owners = slugOwnersFromRows(rows.results ?? []);
   return (rows.results ?? [])
     .filter((row) => isCommerciallyValidProduct(row))
     .map((row) => ({ row, path: `/products/${ownedSlug(row, owners) ?? row.id}` }));
@@ -266,14 +267,25 @@ function productPage(row: { name: string; price_bdt: number }, canonicalPath: st
 }
 
 /** Static page fallback; /products also lists every sellable product (the list is dropped, not the page, if D1 fails). */
+/** The /products list is optional content: if D1 is slower than this, the page is served without it. */
+export const PRODUCTS_LIST_TIMEOUT_MS = 300;
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
 async function staticPageFallback(db: D1Database, pathname: string, meta: PageMeta): Promise<Fallback | undefined> {
   if (!meta.index || !meta.heading) return undefined;
   if (pathname !== "/products") return { heading: meta.heading };
   try {
-    const products = await listSellableProducts(db);
+    const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);
     return { heading: meta.heading, links: products.map(({ row, path }) => ({ href: path, label: row.name })) };
   } catch (err) {
-    console.error("[aipt-seo] /products fallback list failed (D1); serving the page without it", err);
+    console.error("[aipt-seo] /products fallback list failed or timed out (D1); serving the page without it", err);
     return { heading: meta.heading };
   }
 }
@@ -379,8 +391,10 @@ async function sitemap(db: D1Database): Promise<Response> {
 }
 
 /**
- * What a product page returns while D1 is unreachable (only product routes
- * query D1, so this never affects static pages).
+ * What a product page returns while D1 is unreachable. Product routes are the only
+ * pages that depend on D1. /products also reads D1, for its optional crawlable product
+ * list, but on a D1 failure or timeout it drops the list and is served normally, so
+ * this never affects static pages.
  *
  * `shell` is the untouched SPA index.html (status 200, default index,follow
  * meta, no canonical). Return the Response crawlers and shoppers should get.
