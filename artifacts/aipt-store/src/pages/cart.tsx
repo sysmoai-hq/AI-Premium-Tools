@@ -41,7 +41,7 @@ export default function Cart({ items, total, onRemove, onUpdateQuantity }: CartP
           <ShoppingCart className="h-12 w-12" />
         </div>
         <h2 className="text-3xl font-bold mb-3" style={{ fontFamily: "Outfit, sans-serif" }}>Your cart is empty</h2>
-        <p className="text-muted-foreground mb-8 text-lg">Discover premium AI tools at student-friendly prices</p>
+        <p className="text-muted-foreground mb-8 text-lg">Discover premium AI subscriptions priced in BDT</p>
         <Link href="/products">
           <Button size="lg" className="rounded-full px-10 h-12 font-bold shadow-md" data-testid="btn-browse-products">
             Browse Products <ArrowRight className="ml-2 h-4 w-4" />
