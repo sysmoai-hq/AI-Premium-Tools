@@ -66,7 +66,7 @@ const FAQ_GROUPS: Array<{ title: string; items: FaqItem[] }> = [
       },
       {
         q: "How do I contact support?",
-        a: "WhatsApp is the fastest way to reach us — typically responding within minutes during 10am–11pm. You can also use the chat icon in the bottom-right of any page.",
+        a: "Message AIPT on WhatsApp. We reply during support hours, 10am–11pm Bangladesh time. You can also use the chat icon in the bottom-right of any page.",
       },
     ],
   },
@@ -78,12 +78,12 @@ const FAQ_GROUPS: Array<{ title: string; items: FaqItem[] }> = [
         a: "Personal plans belong to your own account, so you manage its password and security settings. AIPT does not offer credential-sharing plans.",
       },
       {
-        q: "Will I get notified before my subscription expires?",
-        a: "Yes, we send a renewal reminder via WhatsApp 3 days before your access expires, with a one-click renewal link.",
+        q: "How do I renew before my subscription expires?",
+        a: "Message us on WhatsApp before your plan ends to renew.",
       },
       {
         q: "Can I gift a subscription to someone else?",
-        a: "Absolutely. During checkout, just provide the recipient's WhatsApp number in the notes field, and we'll deliver directly to them.",
+        a: "Message AIPT on WhatsApp before ordering to check whether the plan can be activated on the recipient's own account.",
       },
     ],
   },
@@ -106,10 +106,6 @@ const FAQ_GROUPS: Array<{ title: string; items: FaqItem[] }> = [
         q: "Account কি genuine? Cracked না তো?",
         a: "AIPT কোনো cracked / hacked access বিক্রি করে না। শুধু বর্তমান pricing ও provider-এর নিয়ম মেনে চলা plan checkout-এ থাকে। সমস্যা হলে order ID দিয়ে যোগাযোগ করুন।",
       },
-      {
-        q: "Job seeker হিসেবে কোন bundle ভালো?",
-        a: "Job Seeker Pack: ChatGPT (CV/cover letter), Grammarly (English edit), Quillbot (paraphrasing) — তিনটি tool ৩০ দিনের জন্য sub-bundle pricing এ। /products এ Student Packages section দেখুন।",
-      },
     ],
   },
   {
@@ -117,7 +113,7 @@ const FAQ_GROUPS: Array<{ title: string; items: FaqItem[] }> = [
     items: [
       {
         q: "Do you offer reseller pricing?",
-        a: "Yes. If you're planning to resell or order in bulk (5+ accounts/month), reach out on WhatsApp for tiered pricing and a dedicated account manager.",
+        a: "Contact us on WhatsApp for bulk or team orders.",
       },
       {
         q: "Do you have an affiliate program?",
@@ -225,7 +221,7 @@ export default function Faq() {
             Still have questions?
           </h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Our team replies on WhatsApp within minutes during 10am–11pm.
+            We reply on WhatsApp during support hours, 10am–11pm Bangladesh time.
           </p>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
             <a
