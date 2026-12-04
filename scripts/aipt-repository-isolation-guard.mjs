@@ -3,7 +3,9 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const expectedRepo = 'sysmoai/AI-Premium-Tools';
+// The repository moved from sysmoai/ to the sysmoai-hq organisation in Dec 2026 (GitHub redirects the old
+// name to this one). The check stays an exact match on the single canonical name.
+const expectedRepo = 'sysmoai-hq/AI-Premium-Tools';
 const repository = process.env.GITHUB_REPOSITORY || expectedRepo;
 if (repository !== expectedRepo) {
   throw new Error(`AIPT isolation guard refuses unexpected repository: ${repository}`);
