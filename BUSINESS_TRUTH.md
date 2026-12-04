@@ -2,7 +2,7 @@
 
 This repository is **AIPT — AI Premium Tools**.
 
-- Canonical repository: `sysmoai-hq/AI-Premium-Tools` (moved from `sysmoai/AI-Premium-Tools` in Dec 2026; GitHub redirects the old name)
+- Canonical repository: `sysmoai/AI-Premium-Tools`
 - Canonical production domain: `https://aipremium.tools`
 - Canonical Cloudflare Pages project: `ai-premium-tools`
 - Canonical production D1 database: `aipt-db` (`9c19dfdb-aead-4bed-b6ff-f6bf379bc296`)

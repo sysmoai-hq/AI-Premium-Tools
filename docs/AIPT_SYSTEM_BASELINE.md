@@ -9,7 +9,7 @@ This document is the implementation baseline for AI Premium Tools (AIPT). It is 
 ## Canonical production
 
 - Canonical public domain: `https://aipremium.tools`
-- Source repository: `sysmoai-hq/AI-Premium-Tools` (moved from `sysmoai/AI-Premium-Tools` in Dec 2026; GitHub redirects the old name)
+- Source repository: `sysmoai/AI-Premium-Tools`
 - Canonical production platform: Cloudflare Pages
 - Cloudflare Pages project: `ai-premium-tools`
 - Production API: Cloudflare Pages Functions

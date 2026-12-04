@@ -2,7 +2,7 @@
 
 **System:** AI Premium Tools (AIPT)  
 **Canonical domain:** `https://aipremium.tools`  
-**Canonical repository:** `sysmoai-hq/AI-Premium-Tools` (moved from `sysmoai/AI-Premium-Tools` in Dec 2026; GitHub redirects the old name)  
+**Canonical repository:** `sysmoai/AI-Premium-Tools`  
 **Initial SSOT date:** 2026-09-03 (Asia/Dhaka)  
 **Authority:** This file is the canonical operational coordination document for AIPT. It is not a substitute for runtime evidence, source code, provider terms, or protected secrets.
 

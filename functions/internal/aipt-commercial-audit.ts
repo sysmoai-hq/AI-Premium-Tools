@@ -20,7 +20,7 @@ type Jwk = JsonWebKey & { kid?: string; alg?: string };
 
 const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
 const OIDC_AUDIENCE = "aipt-commercial-audit";
-const REPOSITORY = "sysmoai-hq/AI-Premium-Tools";
+const REPOSITORY = "sysmoai/AI-Premium-Tools";
 const REPOSITORY_ID = "1239441399";
 const WORKFLOW_REF = `${REPOSITORY}/.github/workflows/aipt-commercial-inventory-audit.yml@refs/heads/main`;
 const ALLOWED_STATES = new Set(["CUSTOMER_OWNED", "AUTHORIZED_SEAT", "HOLD", "PROHIBITED"]);
