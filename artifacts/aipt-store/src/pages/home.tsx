@@ -105,15 +105,6 @@ export default function Home({ onAddToCart }: HomeProps) {
         url: typeof window !== "undefined" ? window.location.origin : undefined,
         publisher: organizationRef,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "Store",
-        name: "AIPT — AI Premium Tools",
-        image: typeof window !== "undefined" ? `${window.location.origin}/opengraph.jpg` : undefined,
-        address: { "@type": "PostalAddress", addressCountry: "BD" },
-        paymentAccepted: "bKash, Nagad, Rocket, Upay, Bank Transfer",
-        currenciesAccepted: "BDT",
-      },
     ],
   });
 

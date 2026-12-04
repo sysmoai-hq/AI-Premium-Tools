@@ -22,7 +22,7 @@ const PROVIDER_BRANDS: ReadonlyArray<readonly [prefix: string, brand: string]> =
   ["ElevenLabs", "ElevenLabs"],
   ["Suno", "Suno"],
   ["GitHub Copilot", "GitHub"],
-  ["Cursor", "Anysphere"],
+  ["Cursor", "Cursor"],
   ["Replit", "Replit"],
 ];
 

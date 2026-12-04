@@ -247,10 +247,10 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
           additionalProperty: [
             { "@type": "PropertyValue", name: "Subscription duration", value: `${durationDaysSeo} days` },
             { "@type": "PropertyValue", name: "Delivery method", value: "WhatsApp" },
-            { "@type": "PropertyValue", name: "Activation time", value: "Within 1 hour (10am–11pm BD time)" },
+            { "@type": "PropertyValue", name: "Activation timing", value: "Confirmed after payment based on provider/access method" },
             { "@type": "PropertyValue", name: "Available payment methods", value: "bKash, Nagad, Rocket, Upay, Bank transfer" },
             { "@type": "PropertyValue", name: "Region", value: "Bangladesh" },
-            { "@type": "PropertyValue", name: "Authenticity", value: "Genuine subscription from official channels" },
+            { "@type": "PropertyValue", name: "Access policy", value: "Customer-specific or provider-supported access where available" },
           ],
         },
         {

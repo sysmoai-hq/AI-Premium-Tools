@@ -102,7 +102,7 @@ test("providerBrand maps product names to the AI provider, not AIPT", () => {
   expect(providerBrand("ElevenLabs Creator — Personal")).toBe("ElevenLabs");
   expect(providerBrand("Suno AI Pro — Personal")).toBe("Suno");
   expect(providerBrand("GitHub Copilot Pro+ — Personal")).toBe("GitHub");
-  expect(providerBrand("Cursor Pro — Personal")).toBe("Anysphere");
+  expect(providerBrand("Cursor Pro — Personal")).toBe("Cursor");
   expect(providerBrand("replit core — personal")).toBe("Replit");
   expect(providerBrand("Canva Pro")).toBeNull();
   expect(providerBrand("Claudette Tool")).toBeNull();
@@ -127,7 +127,7 @@ test("product page JSON-LD: provider brand, AIPT seller by @id, no FAQPage/mpn/i
   expect(product.offers.priceCurrency).toBe("BDT");
 });
 
-test("home JSON-LD has no FAQPage, no second Organization, no SearchAction, no priceRange", async () => {
+test("home JSON-LD has no FAQPage, no second Organization or Store, no SearchAction", async () => {
   const { default: Home } = await import("../pages/home");
   await render(<Home onAddToCart={() => {}} />);
 
@@ -138,8 +138,8 @@ test("home JSON-LD has no FAQPage, no second Organization, no SearchAction, no p
   const website = nodes.find((n) => n["@type"] === "WebSite")!;
   expect(website).not.toHaveProperty("potentialAction");
   expect(website.publisher).toEqual({ "@id": ORGANIZATION_ID });
-  const store = nodes.find((n) => n["@type"] === "Store")!;
-  expect(store).not.toHaveProperty("priceRange");
+  // Store is an Organization subtype; the single Organization lives in index.html.
+  expect(types).not.toContain("Store");
 });
 
 test("/faq keeps every FAQPage answer in the DOM, closed answers hidden", async () => {
