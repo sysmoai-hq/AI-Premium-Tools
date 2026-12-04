@@ -54,7 +54,7 @@ Volumes are monthly Bangladesh searches (Semrush, 2026-12-04) unless marked. Eve
 
 ## PR list
 
-- Item 1 (these docs): this PR
+- Item 1 (these docs): https://github.com/sysmoai-hq/AI-Premium-Tools/pull/841
 - Item 3 (false or broken copy): https://github.com/sysmoai-hq/AI-Premium-Tools/pull/840
-- Item 2 (crawlable edge HTML): EDGE_PR
-- Item 4 (structured data): SCHEMA_PR
+- Item 2 (crawlable edge HTML): https://github.com/sysmoai-hq/AI-Premium-Tools/pull/842
+- Item 4 (structured data): https://github.com/sysmoai-hq/AI-Premium-Tools/pull/843
