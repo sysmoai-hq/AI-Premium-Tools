@@ -27,6 +27,11 @@ const ShippingPolicy = lazy(() => import("@/pages/shipping-policy"));
 const RefundPolicy = lazy(() => import("@/pages/refund-policy"));
 const PrivacyPolicy = lazy(() => import("@/pages/privacy-policy"));
 const Terms = lazy(() => import("@/pages/terms"));
+const GuideHub = lazy(() => import("@/pages/ai-tools-guide/hub"));
+const GuideTasks = lazy(() => import("@/pages/ai-tools-guide/tasks"));
+const GuideCategory = lazy(() => import("@/pages/ai-tools-guide/category"));
+const GuideNeed = lazy(() => import("@/pages/ai-tools-guide/need"));
+const GuideTool = lazy(() => import("@/pages/ai-tools-guide/tool"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 const AdminLogin = lazy(() => import("@/pages/admin/login"));
 const AdminDashboard = lazy(() => import("@/pages/admin/dashboard"));
@@ -97,6 +102,13 @@ function AppInner() {
           <Route path="/refund-policy" component={RefundPolicy} />
           <Route path="/privacy-policy" component={PrivacyPolicy} />
           <Route path="/terms" component={Terms} />
+
+          {/* AI Tools Guide (data generated from UTSHO) */}
+          <Route path="/ai-tools-guide" component={GuideHub} />
+          <Route path="/ai-tools-guide/tasks" component={GuideTasks} />
+          <Route path="/ai-tools-guide/category/:key" component={GuideCategory} />
+          <Route path="/ai-tools-guide/need/:key" component={GuideNeed} />
+          <Route path="/ai-tools-guide/tool/:slug" component={GuideTool} />
 
           {/* Admin routes */}
           <Route path="/admin">
