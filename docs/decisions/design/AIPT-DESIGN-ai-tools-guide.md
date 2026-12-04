@@ -3,13 +3,13 @@
 AIPT-0010
 
 Owner: @sysmoai  
-Decision: DRAFT  
+Decision: PROCEED  
 Evidence class: BRAND
 
-Business owner approval: Md. Esteak Ahmed, pending. Change the Decision line above from DRAFT to PROCEED only
-after he has reviewed the guide (data/tenants/aipt/OWNER_REVIEW.md in UTSHO) and said yes. Until then the
-design-freeze guard blocks this change on purpose. (This record avoids writing the guard's approval phrase
-anywhere else, because the guard accepts that phrase wherever it appears in the file.)
+Business owner approval: Md. Esteak Ahmed reviewed the guide (data/tenants/aipt/OWNER_REVIEW.md in UTSHO) and
+approved it on 2026-12-04; the approval was relayed by the founder. This covers the guide only. No price,
+product or price-register change is part of this record. (The guard's approval phrase appears only on the
+Decision line above, because the guard accepts that phrase wherever it appears in the file.)
 
 ## Evidence
 
@@ -63,5 +63,7 @@ data refresh, or the owner withdraws approval.
 
 ## Decision notes
 
-Before merge, change the Decision line to PROCEED only when the evidence, scope, acceptance and rollback are
-complete and the owner accepts the change.
+2026-12-04: evidence, scope, acceptance and rollback are complete and the business owner accepted the change,
+so the Decision line was set. The guide data was refreshed from UTSHO's 4 Dec rebuild just before this PR
+(820 tools: 784 with a checked provider price, 8 unchecked, 28 closed). Production deploy stays switched off in
+`deploy.yml`; merging this change does not publish it to aipremium.tools until the owner runs a release.
