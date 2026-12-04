@@ -57,8 +57,10 @@ pages, `index.css`, any existing copy.
 
 ## Rollback
 
-Revert the merge commit of this change. The guide has no database writes; removing it removes only static
-files, five routes and two links. Roll back if a guide page breaks the storefront, a claim guard fails after a
+Revert the guide's commits from this change. Keep the two repository-name fixes in the same pull request
+(`0f57f0c`, `efa5849`): they are not part of the guide, and reverting them would break CI and the production
+backups again. The guide has no database writes; removing it removes only static files, five routes and two
+links. Roll back if a guide page breaks the storefront, a claim guard fails after a
 data refresh, or the owner withdraws approval.
 
 ## Decision notes
