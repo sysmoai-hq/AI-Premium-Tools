@@ -48,7 +48,7 @@ pages, `index.css`, any existing copy.
 
 - `pnpm run typecheck`, `pnpm --filter @workspace/aipt-store run test` and the full store build (pricing audit,
   commercial pre/post guard) pass; repository isolation guard passes.
-- Tool count on the hub equals UTSHO's public count minus the hidden `lifestyle` category (820 on 2026-12-04).
+- Tool count on the hub equals UTSHO's public count minus the hidden `lifestyle` category (823 on 2026-12-04).
 - Provider prices appear only for tools UTSHO marks verified or cross-checked, each with the date read.
 - Hub, task, category and need pages return 200 and are in the sitemap; tool pages return 200 with `noindex`;
   unknown guide URLs return 404.
@@ -67,5 +67,5 @@ data refresh, or the owner withdraws approval.
 
 2026-12-04: evidence, scope, acceptance and rollback are complete and the business owner accepted the change,
 so the Decision line was set. The guide data was refreshed from UTSHO's 4 Dec rebuild just before this PR
-(820 tools: 784 with a checked provider price, 8 unchecked, 28 closed). Production deploy stays switched off in
+(823 tools: 787 with a checked provider price, 8 unchecked, 28 closed). Production deploy stays switched off in
 `deploy.yml`; merging this change does not publish it to aipremium.tools until the owner runs a release.
