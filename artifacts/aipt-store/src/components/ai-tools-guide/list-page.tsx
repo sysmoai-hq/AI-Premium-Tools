@@ -3,7 +3,7 @@ import { GuideAsk, GuideLoading, GuideMessage, GuideShell } from "@/components/a
 import { ToolList } from "@/components/ai-tools-guide/tool-list";
 import { useSeo } from "@/hooks/use-seo";
 import { SITE_URL } from "@/config/site";
-import { type GuideTool, fill, guideLinks, pick, t, useGuideIndex, useGuideLang } from "@/lib/ai-tools-guide";
+import { type GuideTool, fill, guideLinks, pick, t, useGuideIndex, useGuideLang, DISPLAY_FONT } from "@/lib/ai-tools-guide";
 import { guideMeta } from "../../../../../functions/lib/ai-tools-guide-seo";
 
 /** One category or one need: AIPT's own introduction, then every matching tool. */
@@ -85,7 +85,7 @@ export function GuideListPage({ kind, slug }: { kind: "category" | "need"; slug:
         <div className="text-4xl mb-3" aria-hidden>
           {entry.icon}
         </div>
-        <h1 className="text-3xl md:text-4xl font-black mb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <h1 className="text-3xl md:text-4xl font-black mb-3" style={{ fontFamily: DISPLAY_FONT }}>
           {pick(entry, lang)}
         </h1>
         <p className="text-muted-foreground text-lg leading-relaxed" data-testid="guide-intro">

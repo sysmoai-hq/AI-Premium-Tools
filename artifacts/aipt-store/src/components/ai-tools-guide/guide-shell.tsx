@@ -13,6 +13,7 @@ import {
   pick,
   setGuideLang,
   t,
+  DISPLAY_FONT,
 } from "@/lib/ai-tools-guide";
 
 const BANGLA_FONT_ID = "aipt-guide-bangla-font";
@@ -70,7 +71,7 @@ export function GuideAsk({ lang, message, copy }: { lang: Lang; message: string;
       data-testid="guide-ask"
     >
       <div>
-        <h2 className="text-xl font-bold mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <h2 className="text-xl font-bold mb-1" style={{ fontFamily: DISPLAY_FONT }}>
           {t("askTitle", lang)}
         </h2>
         <p className="text-muted-foreground max-w-2xl">{t("askBody", lang)}</p>

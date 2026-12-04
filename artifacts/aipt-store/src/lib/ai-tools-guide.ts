@@ -10,6 +10,9 @@ import { useQuery } from "@tanstack/react-query";
  * price UTSHO has verified or cross-checked, with the date it was read.
  */
 
+/** The store's display font, with the Bangla font for Bangla letters (Outfit has none). */
+export const DISPLAY_FONT = "Outfit, 'Hind Siliguri', sans-serif";
+
 export type Lang = "en" | "bn";
 export type Text = { en: string; bn: string };
 export type Price = { usd?: number; bdt: number; own: boolean; period: string };
@@ -29,7 +32,7 @@ export type GuideTool = {
   aipt?: { search: string };
 };
 
-export type GuidePlan = Price & { name: string; unit: string; usdYearlyPerMonth?: number; note?: string };
+export type GuidePlan = Price & { name: string; unit: string; usdYearlyPerMonth?: number };
 
 export type GuideToolFull = GuideTool & {
   provider: string;

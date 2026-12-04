@@ -22,6 +22,7 @@ import {
   useGuideCategory,
   useGuideIndex,
   useGuideLang,
+  DISPLAY_FONT,
 } from "@/lib/ai-tools-guide";
 import { guideMeta } from "../../../../../functions/lib/ai-tools-guide-seo";
 
@@ -29,7 +30,7 @@ function Prices({ tool, lang, priceNote }: { tool: GuideToolFull; lang: Lang; pr
   if (tool.status === "closed") return null;
   return (
     <section data-testid="guide-prices">
-      <h2 className="text-xl font-bold mb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <h2 className="text-xl font-bold mb-3" style={{ fontFamily: DISPLAY_FONT }}>
         {t("providerPrices", lang)}
       </h2>
       {tool.plans.length === 0 ? (
@@ -50,7 +51,6 @@ function Prices({ tool, lang, priceNote }: { tool: GuideToolFull; lang: Lang; pr
                   <tr key={`${plan.name}-${i}`} className="border-t border-border align-top">
                     <td className="px-4 py-2.5">
                       <div className="font-medium">{plan.name}</div>
-                      {plan.note && <div className="text-xs text-muted-foreground mt-0.5" lang="en">{plan.note}</div>}
                     </td>
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       {providerPrice(plan, lang)}
@@ -85,7 +85,7 @@ function Lines({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="text-xl font-bold mb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <h2 className="text-xl font-bold mb-3" style={{ fontFamily: DISPLAY_FONT }}>
         {title}
       </h2>
       <ul className="space-y-1.5 list-disc pl-5">
@@ -145,7 +145,7 @@ export default function AiToolsGuideTool() {
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-8 min-w-0">
           <header className="space-y-3">
-            <h1 className="text-3xl md:text-4xl font-black" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h1 className="text-3xl md:text-4xl font-black" style={{ fontFamily: DISPLAY_FONT }}>
               {tool.name}
             </h1>
             {tool.provider && <div className="text-muted-foreground">{t("provider", lang, { name: tool.provider })}</div>}

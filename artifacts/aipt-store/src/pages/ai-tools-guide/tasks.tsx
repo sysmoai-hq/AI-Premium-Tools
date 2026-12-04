@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { GuideAsk, GuideLoading, GuideMessage, GuideShell } from "@/components/ai-tools-guide/guide-shell";
 import { useSeo } from "@/hooks/use-seo";
 import { SITE_URL } from "@/config/site";
-import { guideLinks, pick, t, useGuideIndex, useGuideLang } from "@/lib/ai-tools-guide";
+import { guideLinks, pick, t, useGuideIndex, useGuideLang, DISPLAY_FONT } from "@/lib/ai-tools-guide";
 import { guideMeta } from "../../../../../functions/lib/ai-tools-guide-seo";
 
 export default function AiToolsGuideTasks() {
@@ -54,7 +54,7 @@ export default function AiToolsGuideTasks() {
       {index && (
         <>
           <header className="mb-8 max-w-3xl">
-            <h1 className="text-3xl md:text-4xl font-black mb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h1 className="text-3xl md:text-4xl font-black mb-3" style={{ fontFamily: DISPLAY_FONT }}>
               {t("realTasks", lang)}
             </h1>
             <p className="text-muted-foreground text-lg leading-relaxed">{pick(index.copy.tasks_intro, lang)}</p>

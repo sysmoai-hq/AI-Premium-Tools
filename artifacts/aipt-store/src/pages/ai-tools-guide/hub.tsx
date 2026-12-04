@@ -17,6 +17,7 @@ import {
   useGuideIndex,
   useGuideLang,
   useToolSearch,
+  DISPLAY_FONT,
 } from "@/lib/ai-tools-guide";
 import { guideMeta } from "../../../../../functions/lib/ai-tools-guide-seo";
 
@@ -36,7 +37,7 @@ function Hero({ index, lang, query, setQuery }: { index: GuideIndex; lang: Lang;
         }}
       />
       <div className="relative max-w-3xl">
-        <h1 className="font-black leading-tight mb-4" style={{ fontFamily: "Outfit, sans-serif", fontSize: "clamp(2rem, 5vw, 3.25rem)" }}>
+        <h1 className="font-black leading-tight mb-4" style={{ fontFamily: DISPLAY_FONT, fontSize: "clamp(2rem, 5vw, 3.25rem)" }}>
           {pick(index.copy.hub.title, lang)}
         </h1>
         <p className="text-lg text-white/85 mb-2 leading-relaxed">{pick(index.copy.hub.lead, lang)}</p>
@@ -88,7 +89,7 @@ function SearchResults({ index, lang, query }: { index: GuideIndex; lang: Lang; 
 function SectionTitle({ children, action }: { children: string; action?: { label: string; href: string } }) {
   return (
     <div className="flex items-end justify-between gap-3 mb-5">
-      <h2 className="text-2xl md:text-3xl font-bold" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <h2 className="text-2xl md:text-3xl font-bold" style={{ fontFamily: DISPLAY_FONT }}>
         {children}
       </h2>
       {action && (

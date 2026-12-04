@@ -16,6 +16,7 @@ import {
   t,
   takaEstimate,
   useToolSearch,
+  DISPLAY_FONT,
 } from "@/lib/ai-tools-guide";
 
 export function StatusBadges({ tool, lang }: { tool: GuideTool; lang: Lang }) {
@@ -59,7 +60,7 @@ export function ToolCard({ tool, index, lang }: { tool: GuideTool; index: GuideI
       >
         <CardContent className="p-5 flex flex-col gap-3 h-full">
           <div>
-            <div className="font-bold text-base leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <div className="font-bold text-base leading-snug" style={{ fontFamily: DISPLAY_FONT }}>
               {tool.name}
             </div>
             {category && (
