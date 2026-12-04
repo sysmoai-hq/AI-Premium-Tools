@@ -13,15 +13,16 @@ export type GuidePageKind = "hub" | "tasks" | "category" | "need" | "tool";
 
 export type GuidePageMeta = { title: string; description: string; index: boolean };
 
-const SUFFIX = "AIPT AI Tools Guide";
+const SUFFIX = "AIPT Guide";
 
+// Names are used as written (they hold names such as "Bangla" and "AI"), never lower-cased.
 export function guideMeta(kind: GuidePageKind, name = ""): GuidePageMeta {
   switch (kind) {
     case "hub":
       return {
         title: "AI Tools Guide for Students & Freelancers in Bangladesh | AIPT",
         description:
-          "Find the right AI tool for study or freelance work: tools by task, need and category, in English and Bangla, with each provider's own price and the date it was read.",
+          "Find the right AI tool for study or freelance work: tools by task, need and category, in English and Bangla, with the provider's price and the date read where it has been checked.",
         index: true,
       };
     case "tasks":
@@ -33,20 +34,20 @@ export function guideMeta(kind: GuidePageKind, name = ""): GuidePageMeta {
       };
     case "category":
       return {
-        title: `${name}: AI tools compared | ${SUFFIX}`,
-        description: `Compare ${name} tools: what each one does, which have a free plan and the provider's own price. A guide for students and freelancers in Bangladesh.`,
+        title: `${name}: tools compared | ${SUFFIX}`,
+        description: `Compare ${name} tools: what each one does, which have a free plan and the provider's price where checked. A guide for students and freelancers in Bangladesh.`,
         index: true,
       };
     case "need":
       return {
-        title: `AI tools for ${name.toLowerCase()} | ${SUFFIX}`,
-        description: `AI tools that help with ${name.toLowerCase()}, for students and freelancers in Bangladesh: what each one does, free plans and provider prices.`,
+        title: `AI tools: ${name} | ${SUFFIX}`,
+        description: `AI tools for this need: ${name}. For students and freelancers in Bangladesh: what each one does, free plans and provider prices where checked.`,
         index: true,
       };
     case "tool":
       return {
         title: `${name}: what it does and provider prices | ${SUFFIX}`,
-        description: `What ${name} does, what to watch out for and the provider's own prices, in the AIPT AI Tools Guide.`,
+        description: `What ${name} does, what to watch out for and the provider's prices where checked, in the AIPT AI Tools Guide.`,
         index: false,
       };
   }

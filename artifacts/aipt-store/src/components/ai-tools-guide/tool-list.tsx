@@ -27,7 +27,7 @@ export function StatusBadges({ tool, lang }: { tool: GuideTool; lang: Lang }) {
           {t("closed", lang)}
         </Badge>
       )}
-      {tool.aipt && <Badge className="rounded-full">{t("soldHere", lang)}</Badge>}
+      {tool.aipt && tool.status !== "closed" && <Badge className="rounded-full">{t("soldHere", lang)}</Badge>}
       {tool.free && (
         <Badge variant="outline" className="rounded-full border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
           {t("free", lang)}

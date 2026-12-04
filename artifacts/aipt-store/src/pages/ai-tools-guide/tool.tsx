@@ -34,7 +34,7 @@ function Prices({ tool, lang, priceNote }: { tool: GuideToolFull; lang: Lang; pr
         {t("providerPrices", lang)}
       </h2>
       {tool.plans.length === 0 ? (
-        <p className="text-muted-foreground">{t("noPrice", lang)}</p>
+        <p className="text-muted-foreground">{t(tool.status === "checked" ? "noListPrice" : "noPrice", lang)}</p>
       ) : (
         <>
           <div className="overflow-x-auto rounded-xl border border-border">
@@ -173,9 +173,9 @@ export default function AiToolsGuideTool() {
                   <ShoppingBag className="h-5 w-5 text-primary" aria-hidden /> {t("soldHere", lang)}
                 </div>
                 <p className="text-sm text-muted-foreground">{t("aiptSells", lang)}</p>
-                <Link href={`/products?q=${encodeURIComponent(tool.aipt.search)}`}>
-                  <Button className="w-full rounded-full font-bold">{t("seeAiptPlans", lang, { name: tool.name })}</Button>
-                </Link>
+                <Button asChild className="w-full rounded-full font-bold">
+                  <Link href={`/products?q=${encodeURIComponent(tool.aipt.search)}`}>{t("seeAiptPlans", lang, { name: tool.name })}</Link>
+                </Button>
               </CardContent>
             </Card>
           )}

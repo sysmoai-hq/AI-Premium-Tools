@@ -76,12 +76,12 @@ export function GuideAsk({ lang, message, copy }: { lang: Lang; message: string;
         </h2>
         <p className="text-muted-foreground max-w-2xl">{t("askBody", lang)}</p>
       </div>
-      <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="shrink-0">
-        <Button size="lg" className="rounded-full gap-2 font-bold" data-testid="guide-whatsapp">
-          <MessageCircle className="h-5 w-5" />
+      <Button asChild size="lg" className="shrink-0 rounded-full gap-2 font-bold" data-testid="guide-whatsapp">
+        <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
+          <MessageCircle className="h-5 w-5" aria-hidden />
           {copy ? pick(copy.cta, lang) : "WhatsApp"}
-        </Button>
-      </a>
+        </a>
+      </Button>
     </section>
   );
 }
@@ -172,11 +172,9 @@ export function GuideMessage({ lang, text }: { lang: Lang; text: string }) {
   return (
     <div className="py-16 text-center space-y-4" data-testid="guide-message">
       <p className="text-lg">{text}</p>
-      <Link href={guideLinks.hub}>
-        <Button variant="outline" className="rounded-full">
-          {t("backToGuide", lang)}
-        </Button>
-      </Link>
+      <Button asChild variant="outline" className="rounded-full">
+        <Link href={guideLinks.hub}>{t("backToGuide", lang)}</Link>
+      </Button>
     </div>
   );
 }

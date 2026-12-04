@@ -151,7 +151,9 @@ export function pickList(list: { en: string[]; bn: string[] }, lang: Lang): stri
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 
 export function num(value: number, lang: Lang): string {
-  const text = value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  // Usage prices can be fractions of a cent (USD 0.00325 per user): keep three significant digits for them.
+  const small = value > 0 && value < 1;
+  const text = value.toLocaleString("en-US", small ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 2 });
   return lang === "bn" ? text.replace(/\d/g, (d) => BN_DIGITS[Number(d)]) : text;
 }
 
@@ -210,6 +212,7 @@ const UI = {
   aboutTaka: { en: "About in taka", bn: "আনুমানিক টাকায়" },
   readOn: { en: "Read from the provider's page on {date}.", bn: "{date} তারিখে প্রোভাইডারের পেজ থেকে পড়া।" },
   noPrice: { en: "We have not read this provider's price recently, so none is shown. Check the provider's own page.", bn: "এই প্রোভাইডারের দাম সম্প্রতি পড়া হয়নি, তাই কোনো দাম দেখানো হচ্ছে না। প্রোভাইডারের নিজের পেজ দেখুন।" },
+  noListPrice: { en: "This provider publishes no fixed list price (it quotes on request or charges by usage). Check the provider's own page.", bn: "এই প্রোভাইডার নির্দিষ্ট কোনো তালিকাভুক্ত দাম প্রকাশ করে না (চাইলে দাম জানায় বা ব্যবহার অনুযায়ী নেয়)। প্রোভাইডারের নিজের পেজ দেখুন।" },
   closedNote: { en: "This product has closed or been replaced. We list it so you can recognise the name; we do not recommend it.", bn: "এই পণ্যটি বন্ধ হয়ে গেছে বা অন্য কিছু দিয়ে বদলানো হয়েছে। নামটি চিনতে পারার জন্য তালিকায় রাখা হয়েছে; আমরা এটি সুপারিশ করি না।" },
   officialSite: { en: "Provider's website", bn: "প্রোভাইডারের ওয়েবসাইট" },
   pricingPage: { en: "Provider's price page", bn: "প্রোভাইডারের দামের পেজ" },
@@ -227,7 +230,7 @@ const UI = {
   caution: { en: "Be careful", bn: "সতর্কতা" },
   toolsForTask: { en: "Tools that fit", bn: "মানানসই টুল" },
   askTitle: { en: "Not sure which tool fits?", bn: "কোন টুল মানাবে নিশ্চিত নন?" },
-  askBody: { en: "Tell AIPT what you want to do. We will suggest a tool and confirm the current price and access method before you pay.", bn: "আপনি কী করতে চান AIPT-কে জানান। আমরা টুল সাজেস্ট করব এবং পেমেন্টের আগে বর্তমান দাম ও অ্যাক্সেসের পদ্ধতি নিশ্চিত করব।" },
+  askBody: { en: "Tell AIPT what you want to do. We will suggest a tool and tell you AIPT's current price; the access method is confirmed after payment verification.", bn: "আপনি কী করতে চান AIPT-কে জানান। আমরা টুল সাজেস্ট করব এবং AIPT-এর বর্তমান দাম জানাব; পেমেন্ট যাচাইয়ের পর অ্যাক্সেসের পদ্ধতি নিশ্চিত করা হয়।" },
   askMessage: { en: "Hi AIPT, I found {name} in your AI Tools Guide. Can you help me choose a plan?", bn: "হ্যালো AIPT, আপনাদের এআই টুলস গাইডে {name} দেখলাম। প্ল্যান বেছে নিতে সাহায্য করবেন?" },
   askGeneral: { en: "Hi AIPT, I need help choosing an AI tool from your AI Tools Guide.", bn: "হ্যালো AIPT, আপনাদের এআই টুলস গাইড থেকে একটি এআই টুল বেছে নিতে সাহায্য চাই।" },
   dataUpdated: { en: "Guide data updated {date}.", bn: "গাইডের তথ্য হালনাগাদ: {date}।" },
@@ -260,7 +263,7 @@ const UNIT: Record<string, Text> = {
 /** "USD 20 / month" or "BDT 600 / month" (the provider's own taka price). */
 export function providerPrice(price: Price, lang: Lang): string {
   const period = PERIOD[price.period] ? pick(PERIOD[price.period], lang) : price.period;
-  if (!price.own && price.usd === 0) return t("free0", lang);
+  if (price.own ? price.bdt === 0 : price.usd === 0) return t("free0", lang);
   const amount = price.own
     ? lang === "bn" ? `${num(price.bdt, lang)} টাকা` : `BDT ${num(price.bdt, lang)}`
     : lang === "bn" ? `${num(price.usd ?? 0, lang)} মার্কিন ডলার` : `USD ${num(price.usd ?? 0, lang)}`;
@@ -270,6 +273,7 @@ export function providerPrice(price: Price, lang: Lang): string {
 /** Taka estimate for a dollar price; empty for the provider's own taka price or a free plan. */
 export function takaEstimate(price: Price, lang: Lang): string {
   if (price.own || !price.usd) return "";
+  if (price.bdt < 1) return lang === "bn" ? "১ টাকার কম" : "under BDT 1";
   return lang === "bn" ? `প্রায় ${num(price.bdt, lang)} টাকা` : `about BDT ${num(price.bdt, lang)}`;
 }
 

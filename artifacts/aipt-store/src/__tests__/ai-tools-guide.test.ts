@@ -95,6 +95,16 @@ test("guide page titles name AIPT and make no service promise", () => {
   }
 });
 
+test("indexable guide titles fit search results and keep names as written", () => {
+  for (const [kind, table] of [["category", GUIDE_CATEGORIES], ["need", GUIDE_NEEDS]] as const) {
+    for (const name of Object.values(table)) {
+      const { title } = guideMeta(kind, name);
+      expect(title.length, title).toBeLessThanOrEqual(65);
+      expect(title, title).toContain(name);
+    }
+  }
+});
+
 test("export contract: counts, keys and routes agree", () => {
   expect(index.toolCount).toBe(index.tools.length);
   expect(fullTools.length).toBe(index.tools.length);
@@ -142,6 +152,11 @@ test("Bangla numbers, dates in templates and price wording", () => {
   expect(providerPrice({ usd: 0, bdt: 0, own: false, period: "month" }, "en")).toBe("Free");
   expect(takaEstimate({ usd: 20, bdt: 2500, own: false, period: "month" }, "en")).toBe("about BDT 2,500");
   expect(takaEstimate({ bdt: 600, own: true, period: "month" }, "en")).toBe("");
+  // usage prices below a cent, and a provider's free taka plan
+  expect(providerPrice({ usd: 0.00325, bdt: 0, own: false, period: "usage" }, "en")).toBe("USD 0.00325 by usage");
+  expect(takaEstimate({ usd: 0.00325, bdt: 0, own: false, period: "usage" }, "en")).toBe("under BDT 1");
+  expect(providerPrice({ bdt: 0, own: true, period: "month" }, "en")).toBe("Free");
+  expect(providerPrice({ bdt: 2931.35, own: true, period: "month" }, "en")).toBe("BDT 2,931.35 / month");
 });
 
 test("search needs every word and puts name matches first", () => {
