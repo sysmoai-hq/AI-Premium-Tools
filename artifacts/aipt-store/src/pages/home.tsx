@@ -37,12 +37,12 @@ const CATEGORY_GRADIENTS: Record<string, string> = {
 };
 
 const TOOL_CHIPS = [
-  { name: "ChatGPT 5", emoji: "🤖", delay: "animate-float-d1", top: "10%", right: "6%", rotate: "-2deg" },
+  { name: "ChatGPT Plus", emoji: "🤖", delay: "animate-float-d1", top: "10%", right: "6%", rotate: "-2deg" },
   { name: "Midjourney", emoji: "🎨", delay: "animate-float-d2 animate-float-reverse", top: "28%", right: "22%", rotate: "2deg" },
-  { name: "Canva Pro", emoji: "✏️", delay: "animate-float-d3", top: "48%", right: "4%", rotate: "-1deg" },
+  { name: "ElevenLabs", emoji: "🎙️", delay: "animate-float-d3", top: "48%", right: "4%", rotate: "-1deg" },
   { name: "Claude AI", emoji: "🧠", delay: "animate-float-d4 animate-float-reverse", top: "20%", right: "38%", rotate: "1.5deg" },
-  { name: "Notion AI", emoji: "📋", delay: "animate-float-d5", top: "62%", right: "28%", rotate: "-2deg" },
-  { name: "Grammarly", emoji: "✨", delay: "animate-float-d2", top: "78%", right: "8%", rotate: "1deg" },
+  { name: "Cursor", emoji: "💻", delay: "animate-float-d5", top: "62%", right: "28%", rotate: "-2deg" },
+  { name: "Runway", emoji: "🎬", delay: "animate-float-d2", top: "78%", right: "8%", rotate: "1deg" },
   { name: "Perplexity", emoji: "🔍", delay: "animate-float-d4", top: "40%", right: "42%", rotate: "-1.5deg" },
 ];
 
@@ -61,8 +61,7 @@ export default function Home({ onAddToCart }: HomeProps) {
   const studentPackagesHref = studentPackagesCat ? `/products?category_id=${studentPackagesCat.id}` : "/products";
   // Derived from the public products endpoint — the dashboard stats endpoint
   // is admin-only and shouldn't be reached from a marketing page.
-  const totalToolsCount = (allProducts?.length ?? 0) || 71;
-  const totalCustomersClaim = "1000+";
+  const totalToolsCount = allProducts?.length ?? 0;
 
   const homeFaq = [
     {
@@ -93,7 +92,7 @@ export default function Home({ onAddToCart }: HomeProps) {
 
   useSeo({
     title: "AIPT — Affordable AI Subscriptions in Bangladesh | ChatGPT, Claude, Midjourney",
-    description: `Bangladesh's #1 store for premium AI subscriptions. ${totalToolsCount}+ tools including ChatGPT, Claude, Midjourney, Canva Pro and more. Pay in BDT via bKash, Nagad, or bank — 1-hour activation, 30-day warranty.`,
+    description: "Bangladesh-based store for supported premium AI subscriptions, including ChatGPT, Claude, Midjourney, Perplexity and more. Pay in BDT via bKash, Nagad, or bank — activation after payment confirmation.",
     keywords: "AI tools Bangladesh, ChatGPT Bangladesh, Claude Bangladesh, Midjourney Bangladesh, premium AI subscriptions BDT, bKash AI subscription, AIPT",
     type: "website",
     jsonLd: [
@@ -222,7 +221,7 @@ export default function Home({ onAddToCart }: HomeProps) {
             </div>
             <div className="mt-12 flex flex-wrap gap-6 text-white/70 text-sm">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-violet-300" /> Trusted by {totalCustomersClaim} students
+                <Shield className="h-4 w-4 text-violet-300" /> BDT payment support
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-violet-300" /> Access within 1 hour
@@ -247,8 +246,8 @@ export default function Home({ onAddToCart }: HomeProps) {
       >
         <div className="max-w-6xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-center text-white">
           {[
-            { label: "AI Tools", value: `${totalToolsCount}+` },
-            { label: "Happy Customers", value: totalCustomersClaim },
+            { label: "AI Plans", value: totalToolsCount > 0 ? String(totalToolsCount) : "…" },
+            { label: "Local Payments", value: "BDT" },
             { label: "Avg Savings", value: "20%" },
             { label: "Delivery Time", value: "1 hr" },
           ].map(stat => (
@@ -274,7 +273,7 @@ export default function Home({ onAddToCart }: HomeProps) {
           </div>
           <p className="text-base md:text-lg leading-relaxed">
             <strong>AIPT (AI Premium Tools)</strong> is a Bangladesh-based store for premium AI subscriptions —
-            ChatGPT Plus, Claude Pro, Midjourney, Canva Pro, Notion AI, Grammarly Premium and {totalToolsCount}+ more.
+            ChatGPT Plus, Claude Pro, Google AI Pro, Perplexity, Midjourney, ElevenLabs, Cursor and more.
             We accept <strong>bKash, Nagad, Rocket, Upay, and bank transfer</strong> in BDT.
             After payment verification, AIPT confirms the supported activation method and expected timing, and every subscription is
             supported on WhatsApp using your order ID. AIPT operates daily 10am–11pm Bangladesh time.
@@ -578,7 +577,7 @@ export default function Home({ onAddToCart }: HomeProps) {
             }}
           />
           <h2 className="relative text-4xl font-black mb-4" style={{ fontFamily: "Outfit, sans-serif" }}>Ready to level up?</h2>
-          <p className="relative text-muted-foreground text-lg mb-8">Join {totalCustomersClaim} Bangladeshi customers already using AIPT tools.</p>
+          <p className="relative text-muted-foreground text-lg mb-8">Pay in BDT and get support on WhatsApp in Bangla or English.</p>
           <div className="relative flex flex-wrap gap-4 justify-center">
             <Link href="/products">
               <Button
