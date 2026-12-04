@@ -35,7 +35,7 @@ Yes. Every check below was run on 2026-12-04.
 ### Indexing (Search Console page indexing report)
 
 - **Indexed: 45. Not indexed: 79.**
-- The main reasons pages are not indexed: alternate page with proper canonical (39), page with redirect (10), duplicate without user-selected canonical (9), crawled but currently not indexed (11), 404 (3), noindex (2), blocked by robots.txt (2), soft 404 (1).
+- The main reasons pages are not indexed: alternate page with proper canonical (39), page with redirect (10), duplicate without user-selected canonical (9), crawled but currently not indexed (11), 404 (3), noindex (2), blocked by robots.txt (2), soft 404 (1), and 2 more under smaller reasons (Google chose a different canonical 1, discovered but not indexed 1).
 - Most of the 79 are old numeric product URLs (`/products/38`) and `?category_id=` URLs. These now redirect or point their canonical to the slug URL, so they are expected exclusions, not errors. The number that matters is **crawled but currently not indexed (11)**: Google fetched those pages and decided they were not worth indexing (see the audit, item P0-1).
 
 ### Third-party tools
@@ -46,6 +46,12 @@ Yes. Every check below was run on 2026-12-04.
 | Semrush `domain_ranks` (all databases) | 1 keyword in `us`, 1 in `in`, 0 estimated traffic. **There is no row for the `bd` database.** Semrush's Bangladesh panel is too small to see this site. Use Search Console, not Semrush, as the truth for AIPT. |
 | Referring domains | Not measured (needs a paid Ahrefs plan). DR 0 means almost none. |
 
+## How to read KEYWORD-MAP.csv
+
+- `volume`: monthly searches from Semrush on 2026-12-04 (`semrush-bd-*` is Bangladesh; `semrush-in-*` is India, used as a proxy for English guide topics; `*-demand-run` means the figure came from the earlier demand-research Semrush run that day). A blank volume means Semrush had no data; `source=unverified-idea` or `gsc-*` then says where the keyword came from.
+- `kd`: Semrush keyword difficulty, 0–100 (higher is harder). `gsc_*`: AIPT's real Search Console clicks, impressions and position over 3 months.
+- `page_status`: `existing` (live), `update` (live, needs better content), `new` (page to build), `not-live` (in the merged AI Tools Guide, but not deployed yet), `not-live-noindex` (a guide tool page, noindex by design; it can rank only if it becomes indexable).
+
 ## 3. Realistic forecast
 
 These are estimates, not promises. They assume that Emon deploys the PRs in `SEO-BACKLOG.md` within about 2 weeks and that one new guide or comparison page is published each week.
@@ -54,13 +60,13 @@ Today: about **60–65 Google clicks a month** (28-day figure). Organic visits f
 
 | Horizon | Organic clicks/month (range) | What has to be true |
 |---|---|---|
-| 3 months (Mar 2027) | **250–600** | Production deployed with the guide (63 pages) and PRs #2–4. Claude pricing page, Claude Pro and ChatGPT Plus pages improved (backlog 7–10). Product pages move from positions 25–78 into the top 10 for "X price in bangladesh" queries. |
+| 3 months (Mar 2027) | **250–600** | Production deployed with the guide (63 pages) and backlog items 2–4. Claude pricing page, Claude Pro and ChatGPT Plus pages improved (backlog 7–10). Product pages move from positions 25–78 into the top 10 for "X price in bangladesh" queries. |
 | 6 months (Jun 2027) | **1,000–3,000** | About 25 new guide, comparison and pricing pages, of which 5–10 rank in the top 5 for terms of 300–2,000 searches. 10–20 real referring domains (DR moves from 0 to roughly 5–10). |
 | 12 months (Dec 2027) | **4,000–12,000** | 60–100 useful pages, including Bangla how-to guides, and 40–80 referring domains. The upper end depends on informational Bangla content ranking (backlog 15–16). |
 
 How the range was built:
 - **Buyer searches are small in Bangladesh.** The measured buying-intent searches total **~7,100/month** (Semrush `bd`, for example `claude pricing` 1,900 and `claude subscription` 590). Most "X price in bangladesh" queries are below Semrush's threshold, yet Search Console shows they exist. Taking 20–40% of that pool at top-3 click-through rates gives roughly 1,500–3,000 clicks/month at best.
-- **Everything above that comes from informational traffic.** Bangladesh has **~749,000/month** of non-brand AI searches that AIPT could map to pages, and **~127,000/month** of it has keyword difficulty ≤ 50. At an average 2–5% share, that gives the 12-month range.
+- **Everything above that comes from informational traffic.** `KEYWORD-MAP.csv` holds **83 Bangladesh keywords** below 100,000 searches each. Together they total **~1,015,000 searches/month**; **~127,000/month** of that has a known keyword difficulty ≤ 50. Only **~274,000/month** maps to pages that can be indexed today, because the guide's `/tool/` pages are noindex by design. A 1–3% share of the indexable pool gives about 2,700–8,000 clicks. Making selected tool pages indexable with unique content would widen the pool. Head terms such as `chatgpt` (823,000) and `gemini` (9.1 million; Semrush's number, which looks inflated) are left out, because the brands own those results.
 - **Risk:** Google updates and AI Overviews take a share of informational clicks. The forecast assumes Search Console click-through rates stay near today's levels.
 
 ## 4. What 100,000 organic visits a month would take
@@ -70,15 +76,15 @@ How the range was built:
 The arithmetic:
 - Taking 100% of every measured Bangladesh buying search (~7,100/month), plus a generous estimate for the unmeasured "price in bangladesh" long tail, still gives under ~20,000 visits/month.
 - To reach 100,000 visits/month at a blended click-through rate of ~8–10%, AIPT pages would need to rank in the top 3 for keywords totalling **1–1.3 million searches a month**.
-- In Bangladesh that pool exists only in informational AI queries. Examples: `how to use chatgpt effectively` 33,100, `chatgpt free` 27,100, `ideogram` 40,500, `এআই` 14,800, plus hundreds of smaller Bangla and English how-to terms (749,000/month in total, non-brand). The rest would have to come from English searches abroad (India and global), where competition is far stronger.
+- In Bangladesh that pool exists only in informational AI queries. Examples: `how to use chatgpt effectively` 33,100, `chatgpt free` 27,100, `ideogram` 40,500, `এআই` 14,800, plus hundreds of smaller Bangla and English how-to terms (~1,015,000/month across the 83 mapped non-head terms). The rest would have to come from English searches abroad (India and global), where competition is far stronger.
 
 What that would take:
 1. **300–500 genuinely useful pages.** Bangla-first how-to guides, tool guides with BDT price blocks, and comparisons. Each page needs a real author and review, and every fact must be dated and sourced. Thin or AI-mass-produced pages would hurt the whole domain.
 2. **Authority from DR 0 to about 30+.** That means several hundred referring domains from real Bangladeshi tech media, universities, communities and partners. Today the strongest local seller has DR 18.
-3. **Technical base:** crawlable HTML for every page (PR #2), fast pages and clean indexing. The sprint-1 PRs cover this.
+3. **Technical base:** crawlable HTML for every page (backlog item 2), fast pages and clean indexing. The sprint-1 PRs cover this.
 4. **Time:** realistically 18–36 months. The informational traffic converts to sales at a far lower rate than buyer searches.
 
-Recommendation: set **10,000–15,000 clicks/month within 12–18 months** as the realistic target. Own every Bangladeshi "AI subscription / price / how to buy" search first, then grow the Bangla guide library. Treat 100,000 as a stretch goal that depends on Emon approving a sustained content and outreach programme.
+Recommendation: set **4,000–12,000 clicks/month at 12 months** as the realistic target, and **10,000–15,000 at about 18 months** as a stretch goal. Own every Bangladeshi "AI subscription / price / how to buy" search first, then grow the Bangla guide library. Treat 100,000 as a stretch goal that depends on Emon approving a sustained content and outreach programme.
 
 ## 5. Decisions only Emon can make
 

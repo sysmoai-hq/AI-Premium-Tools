@@ -8,7 +8,7 @@ Rules for every item: one topic per PR; build, typecheck, tests and guards pass;
 
 | # | Item | Audit/KW ref | Effort | Status |
 |---|---|---|---|---|
-| 1 | SEO foundation docs (this folder) | — | S | PR open (see PR list below) |
+| 1 | SEO foundation docs (this folder) | — | S | PR open |
 | 2 | Server-rendered fallback HTML: H1, summary, links and breadcrumbs in `#root` from the edge, plus og/twitter descriptions | P0-1, P2-1 | M | PR open |
 | 3 | Remove false or broken copy: "BDT Bangladeshi customers", unsold products in meta and hero (Canva, Notion, Grammarly, "ChatGPT 5"), the "71+" fallback, unverified FAQ promises, keywords meta | P1-1, P1-2, P1-5, P2-10 | S | PR open |
 | 4 | Truthful structured data: FAQPage only where visible, Product `brand` = provider, no fake `mpn`, one Organization, client robots `noindex,follow` | P1-3, P1-4, P2-2, P2-9 | S | PR open |
@@ -54,4 +54,7 @@ Volumes are monthly Bangladesh searches (Semrush, 2026-12-04) unless marked. Eve
 
 ## PR list
 
-PR_LIST_PLACEHOLDER
+- Item 1 (these docs): this PR
+- Item 3 (false or broken copy): https://github.com/sysmoai-hq/AI-Premium-Tools/pull/840
+- Item 2 (crawlable edge HTML): EDGE_PR
+- Item 4 (structured data): SCHEMA_PR
