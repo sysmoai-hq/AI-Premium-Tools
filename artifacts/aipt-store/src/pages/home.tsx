@@ -92,7 +92,7 @@ export default function Home({ onAddToCart }: HomeProps) {
 
   useSeo({
     title: "AIPT — Affordable AI Subscriptions in Bangladesh | ChatGPT, Claude, Midjourney",
-    description: "Bangladesh-based store for supported premium AI subscriptions, including ChatGPT, Claude, Midjourney, Perplexity and more. Pay in BDT via bKash, Nagad, or bank — activation after payment confirmation.",
+    description: "Bangladesh-based store for premium AI subscriptions — ChatGPT, Claude, Midjourney, Perplexity and more. Pay in BDT via bKash, Nagad or bank transfer.",
     keywords: "AI tools Bangladesh, ChatGPT Bangladesh, Claude Bangladesh, Midjourney Bangladesh, premium AI subscriptions BDT, bKash AI subscription, AIPT",
     type: "website",
     jsonLd: [
@@ -180,7 +180,7 @@ export default function Home({ onAddToCart }: HomeProps) {
               🇧🇩 Bangladesh's #1 Student AI Store
             </Badge>
             <h1 className="font-black mb-6 leading-tight" style={{ fontFamily: "Outfit, sans-serif", fontSize: "clamp(2.5rem, 6vw, 4.5rem)" }}>
-              Affordable AI
+              Premium AI
               <span
                 className="block"
                 style={{
@@ -355,7 +355,7 @@ export default function Home({ onAddToCart }: HomeProps) {
                   </div>
                   <div className="font-bold text-sm leading-tight group-hover:text-primary transition-colors">All Tools</div>
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
-                    {totalToolsCount}+ tools
+                    {totalToolsCount > 0 ? `${totalToolsCount} plans` : "Browse"}
                   </span>
                 </CardContent>
               </Card>

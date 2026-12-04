@@ -61,7 +61,7 @@ export default function Products({ onAddToCart }: ProductsProps) {
       ? `Search: ${searchQuery} — AI Tools in Bangladesh`
       : activeCat
         ? `${activeCat.name} — AI Tools in Bangladesh`
-        : "All AI Tools — Premium AI Subscriptions in Bangladesh",
+        : "All AI Subscriptions in Bangladesh",
     description: activeCat
       ? `Browse ${activeCat.name} tools at AIPT — selected premium AI subscriptions with BDT pricing. Pay in BDT via bKash, Nagad or bank.`
       : "Selected premium AI subscriptions — ChatGPT, Claude, Midjourney, Perplexity and more — paid in BDT with supported activation.",
