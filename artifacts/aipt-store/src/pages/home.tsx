@@ -11,6 +11,7 @@ import { WHATSAPP_URL } from "@/config/contact";
 import { ProductLogoBanner, getProductGradient } from "@/components/product-logo-banner";
 import { productPath } from "@/lib/product-path";
 import { useSeo } from "@/hooks/use-seo";
+import { organizationRef } from "@/lib/structured-data";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { Clock as ClockIcon } from "lucide-react";
 
@@ -98,46 +99,10 @@ export default function Home({ onAddToCart }: HomeProps) {
     jsonLd: [
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "AIPT — AI Premium Tools",
-        url: typeof window !== "undefined" ? window.location.origin : undefined,
-        description: "Bangladesh's most affordable store for premium AI subscriptions.",
-        areaServed: "BD",
-        paymentAccepted: "bKash, Nagad, Rocket, Upay, Bank Transfer",
-        currenciesAccepted: "BDT",
-      },
-      {
-        "@context": "https://schema.org",
         "@type": "WebSite",
         name: "AIPT — AI Premium Tools",
         url: typeof window !== "undefined" ? window.location.origin : undefined,
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: `${typeof window !== "undefined" ? window.location.origin : ""}/products?q={search_term_string}`,
-          },
-          "query-input": "required name=search_term_string",
-        },
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "Store",
-        name: "AIPT — AI Premium Tools",
-        image: typeof window !== "undefined" ? `${window.location.origin}/opengraph.jpg` : undefined,
-        priceRange: "৳499–৳9,999",
-        address: { "@type": "PostalAddress", addressCountry: "BD" },
-        paymentAccepted: "bKash, Nagad, Rocket, Upay, Bank Transfer",
-        currenciesAccepted: "BDT",
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: homeFaq.map(item => ({
-          "@type": "Question",
-          name: item.q,
-          acceptedAnswer: { "@type": "Answer", text: item.a },
-        })),
+        publisher: organizationRef,
       },
     ],
   });
@@ -517,7 +482,7 @@ export default function Home({ onAddToCart }: HomeProps) {
         </div>
       </section>
 
-      {/* FAQ section — text + FAQPage schema for AIO/featured snippets */}
+      {/* FAQ section (FAQPage schema lives only on /faq) */}
       <section className="max-w-4xl mx-auto px-4 py-16" data-testid="section-home-faq">
         <div className="text-center mb-8">
           <div

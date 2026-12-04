@@ -52,7 +52,7 @@ export function useSeo({ title, description, image, type = "website", canonical,
       'meta[name="robots"]',
       "name",
       "robots",
-      noindex ? "noindex,nofollow" : "index,follow,max-image-preview:large",
+      noindex ? "noindex,follow" : "index,follow,max-image-preview:large",
     );
 
     if (description) {
