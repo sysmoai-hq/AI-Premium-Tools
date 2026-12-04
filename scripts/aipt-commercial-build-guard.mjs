@@ -161,6 +161,8 @@ function auditOutput() {
     /lowest-priced shared plans/i,
     /১ ঘণ্টার মধ্যে/,
     /৩০ দিনের replacement warranty/,
+    /Job Seeker Pack/i,
+    /one-click renewal/i,
   ];
 
   // Semantic families: catch reworded variants of the same unsupported claim,
@@ -172,6 +174,7 @@ function auditOutput() {
     ['shared-plan entitlement', /\bshared\s+(?:seat|plan|account|access|login|subscription)s?\b|\bpremium shared\b|\blocks? other users out\b/i],
     ['official/authorized relationship', /\b(?:official|authori[sz]ed)\s+(?:partner|reseller|distributor|seller)\b|\bfrom official channels\b|\bgenuine subscription\b/i],
     ['unverified superlative', /\b(?:Bangladesh's\s+#\s?1|number one store|cheapest|most affordable|lowest prices?|unbeatable)\b/i],
+    ['support response-time promise', /within minutes/i],
     ['absolute security claim', /\b100\s*%\s*(?:safe|secure|legit|genuine|guaranteed)\b|\bnever (?:get )?(?:banned|blocked)\b/i],
     ['Bangla time/warranty/shared claim', /ঘণ্টা(?:র)?\s*(?:মধ্যে|ভিতরে)|ওয়ারেন্টি|গ্যারান্টি|শেয়ার(?:্ড)?\s*(?:অ্যাকাউন্ট|প্ল্যান)/],
   ];

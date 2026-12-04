@@ -69,7 +69,7 @@ export default function Contact() {
               </div>
               <h3 className="font-bold" style={{ fontFamily: "Outfit, sans-serif" }}>WhatsApp (fastest)</h3>
             </div>
-            <p className="text-sm text-muted-foreground mb-3">Reply within minutes. Bangla and English.</p>
+            <p className="text-sm text-muted-foreground mb-3">Support hours 10am–11pm Bangladesh time. Bangla and English.</p>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white font-semibold w-full" style={{ background: "linear-gradient(135deg, #25d366, #128c7e)" }}>
               Open WhatsApp
             </a>
