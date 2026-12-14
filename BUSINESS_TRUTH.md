@@ -10,7 +10,7 @@ This repository is **AIPT — AI Premium Tools**.
 
 ## Commercial truth
 
-AIPT public commerce is governed by the approved pricing/access register revision `aipt-pricing-v2-2026-09-17`.
+AIPT public commerce is governed by the approved pricing/access register revision `aipt-pricing-v2-2026-12-14` (the 2026-09-17 register plus 237 catalog additions approved by Emon on 2026-12-14, provisional; see `AIPT_CATALOG_ADDITIONS_2026_12_14` in the runtime allow-list).
 
 Canonical controls:
 - Human-readable SSOT: `ops/aipt-pricing-v2.json`

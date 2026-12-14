@@ -2,7 +2,7 @@ interface Env {
   DB: D1Database;
 }
 
-const EXPECTED_MIGRATIONS = ["0001_baseline.sql", "0002_catalog_media_foundation.sql"] as const;
+const EXPECTED_MIGRATIONS = ["0001_baseline.sql", "0002_catalog_media_foundation.sql", "0003_catalog_add_missing_tools_20261214.sql"] as const;
 const EXPECTED_TABLES = ["media_assets", "product_families", "product_media"] as const;
 const EXPECTED_PRODUCT_COLUMNS = [
   "slug",

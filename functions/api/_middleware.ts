@@ -1,3 +1,5 @@
+import { AIPT_CATALOG_ADDITIONS_2026_12_14, AIPT_COMMERCIAL_REVISION } from "../lib/commercial-policy";
+
 interface Env {
   DB: D1Database;
 }
@@ -9,7 +11,7 @@ type CommercialRule = {
   featured?: boolean;
 };
 
-const REVISION = "aipt-pricing-v2-2026-09-17";
+const REVISION = AIPT_COMMERCIAL_REVISION;
 
 // Public commerce is fail-closed. Only plans that map cleanly to the approved
 // master register are exposed as directly purchasable. Shared credentials,
@@ -42,6 +44,9 @@ const RULES: CommercialRule[] = [
   { id: "cursor-pro", pattern: /^Cursor Pro(?!\+).*Personal$/i, priceBdt: 3390 },
   { id: "cursor-proplus", pattern: /^Cursor Pro\+.*Personal$/i, priceBdt: 10090 },
   { id: "replit-core", pattern: /^Replit Core.*Personal$/i, priceBdt: 3390 },
+  // Plans added on 2026-12-14 come straight from the shared allow-list, so this
+  // preflight and the governed public projection cannot drift for them.
+  ...AIPT_CATALOG_ADDITIONS_2026_12_14.map(({ id, pattern, priceBdt, featured }) => ({ id, pattern, priceBdt, featured })),
 ];
 
 function ruleFor(name: unknown): CommercialRule | null {

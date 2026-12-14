@@ -114,8 +114,8 @@ jobs:
 
           schema_result=$(fetch '/api/db-schema' '/tmp/db-schema.json')
           schema_code=$(printf '%s' "$schema_result" | awk '{print $1}')
-          if [ "$schema_code" = '200' ] && node -e 'const x=require("/tmp/db-schema.json"); if(x?.status!=="ok"||x?.migration!=="0002_catalog_media_foundation.sql"||!x?.checks?.migrations||!x?.checks?.catalog_media_tables||!x?.checks?.product_columns) process.exit(1)' 2>/dev/null; then
-            record_success 'D1 schema health matches verified migration 0002'
+          if [ "$schema_code" = '200' ] && node -e 'const x=require("/tmp/db-schema.json"); if(x?.status!=="ok"||x?.migration!=="0003_catalog_add_missing_tools_20261214.sql"||!x?.checks?.migrations||!x?.checks?.catalog_media_tables||!x?.checks?.product_columns) process.exit(1)' 2>/dev/null; then
+            record_success 'D1 schema health matches verified migration 0003'
           else
             record_failure "D1 schema health check failed (HTTP ${schema_code})"
           fi

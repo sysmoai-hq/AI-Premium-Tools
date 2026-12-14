@@ -6,5 +6,5 @@
   "minimum_catalog_products": 25,
   "minimum_active_products": 25,
   "minimum_categories": 8,
-  "expected_schema_migration": "0002_catalog_media_foundation.sql"
+  "expected_schema_migration": "0003_catalog_add_missing_tools_20261214.sql"
 }

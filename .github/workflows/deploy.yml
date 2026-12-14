@@ -106,7 +106,7 @@ jobs:
           set -euo pipefail
           node <<'NODE'
           const fs = require('fs');
-          const expected = ['0001_baseline.sql', '0002_catalog_media_foundation.sql'];
+          const expected = ['0001_baseline.sql', '0002_catalog_media_foundation.sql', '0003_catalog_add_missing_tools_20261214.sql'];
           const files = fs.readdirSync('d1/migrations').filter((name) => name.endsWith('.sql')).sort();
           const target = fs.readFileSync('d1/PRODUCTION_MIGRATION_TARGET', 'utf8').trim();
           if (JSON.stringify(files) !== JSON.stringify(expected)) {
@@ -194,7 +194,7 @@ jobs:
           curl --fail --silent --show-error "$DEPLOYMENT_URL/api/db-schema" > /tmp/aipt-deployment-schema.json
           node <<'NODE'
           const x = require('/tmp/aipt-deployment-schema.json');
-          if (x?.status !== 'ok' || x?.migration !== '0002_catalog_media_foundation.sql') throw new Error('Immutable deployment D1 schema health check failed');
+          if (x?.status !== 'ok' || x?.migration !== '0003_catalog_add_missing_tools_20261214.sql') throw new Error('Immutable deployment D1 schema health check failed');
           if (!x?.checks?.migrations || !x?.checks?.catalog_media_tables || !x?.checks?.product_columns) throw new Error('Immutable deployment D1 schema invariants failed');
           NODE
           rm -f /tmp/aipt-deployment-products.json /tmp/aipt-deployment-schema.json
@@ -226,7 +226,7 @@ jobs:
           node <<'NODE'
           const x = require('/tmp/aipt-db-schema.json');
           if (x?.status !== 'ok') throw new Error(`Production D1 schema health is ${String(x?.status)}`);
-          if (x?.migration !== '0002_catalog_media_foundation.sql') throw new Error(`Unexpected production migration: ${String(x?.migration)}`);
+          if (x?.migration !== '0003_catalog_add_missing_tools_20261214.sql') throw new Error(`Unexpected production migration: ${String(x?.migration)}`);
           if (!x?.checks?.migrations || !x?.checks?.catalog_media_tables || !x?.checks?.product_columns) {
             throw new Error('One or more production D1 schema checks failed');
           }
