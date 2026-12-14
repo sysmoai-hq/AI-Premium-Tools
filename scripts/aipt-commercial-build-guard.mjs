@@ -210,7 +210,7 @@ function auditOutput() {
     for (const v of violations) console.error(`- ${v}`);
     process.exit(1);
   }
-  console.log(`[aipt-commercial-guard] output PASS — ${files.length} built file(s), revision aipt-pricing-v2-2026-09-17${pending.length ? `, ${pending.length} legal-page claim(s) pending review` : ''}`);
+  console.log(`[aipt-commercial-guard] output PASS — ${files.length} built file(s), revision aipt-pricing-v2-2026-12-14${pending.length ? `, ${pending.length} legal-page claim(s) pending review` : ''}`);
 }
 
 if (mode === 'pre') sanitizeSource();

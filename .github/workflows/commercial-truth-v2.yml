@@ -245,7 +245,7 @@ jobs:
             "${mutation_url}/__aipt_internal_commercial_v2" > /tmp/aipt-commercial-before.json
           node <<'NODE'
           const x = require('/tmp/aipt-commercial-before.json');
-          if (!x?.ok || x?.revision !== 'aipt-pricing-v2-2026-09-17') throw new Error('Pre-normalization probe failed');
+          if (!x?.ok || x?.revision !== 'aipt-pricing-v2-2026-12-14') throw new Error('Pre-normalization probe failed');
           console.log(`Production catalog before: total=${x.before.total}, active=${x.before.active}, sharedActive=${x.before.sharedActive}`);
           NODE
 
@@ -256,7 +256,7 @@ jobs:
             "${mutation_url}/__aipt_internal_commercial_v2" > /tmp/aipt-commercial-after.json
           node <<'NODE'
           const x = require('/tmp/aipt-commercial-after.json');
-          if (!x?.ok || x?.revision !== 'aipt-pricing-v2-2026-09-17') throw new Error(`Commercial normalization failed: ${JSON.stringify(x?.errors || x?.error || 'unknown')}`);
+          if (!x?.ok || x?.revision !== 'aipt-pricing-v2-2026-12-14') throw new Error(`Commercial normalization failed: ${JSON.stringify(x?.errors || x?.error || 'unknown')}`);
           if (Number(x?.after?.active || 0) < 10) throw new Error('Too few approved active plans after normalization');
           if (Number(x?.after?.sharedActive || 0) !== 0) throw new Error('Shared credential offers remained active');
           console.log(`AIPT Commercial Truth v2 applied: total=${x.after.total}, active=${x.after.active}, sharedActive=${x.after.sharedActive}`);

@@ -4,7 +4,7 @@
 **Cloudflare Pages project:** `ai-premium-tools`  
 **Production database:** Cloudflare D1 `aipt-db`  
 **Production media bucket:** Cloudflare R2 `aipt-media`  
-**Current verified D1 migration target:** `0002_catalog_media_foundation.sql`  
+**Current verified D1 migration target:** `0003_catalog_add_missing_tools_20261214.sql` (must be applied to production before this revision is merged; see section 4)  
 **Last reconciled against production architecture:** 2026-11-26
 
 > This document describes the current AIPT production system. It is an operational runbook, not a historical setup note. If code, Cloudflare bindings, migrations, deployment automation, or recovery architecture changes, update this file in the same change set.
@@ -97,11 +97,12 @@ Production schema history is under:
 
 - `d1/migrations/0001_baseline.sql`
 - `d1/migrations/0002_catalog_media_foundation.sql`
+- `d1/migrations/0003_catalog_add_missing_tools_20261214.sql` (additive catalog rows: 237 plans approved 2026-12-14)
 
 The source-controlled production target is:
 
 - `d1/PRODUCTION_MIGRATION_TARGET`
-- current value: `0002_catalog_media_foundation.sql`
+- current value: `0003_catalog_add_missing_tools_20261214.sql`
 
 The deploy workflow also verifies that the repository migration set and target match the production-approved state before a Pages deployment proceeds.
 
@@ -153,7 +154,7 @@ The `deploy-production` job is **disabled** (`if: ${{ false }}`) while incident 
 Until #302 is closed, production is released by the owner from an operator workstation with an existing Wrangler login (OAuth), never with a token stored in GitHub:
 
 1. Merge the change to `main` through a pull request with a green `validate` check.
-2. Clone `main` at the merged commit into a clean directory and confirm `d1/PRODUCTION_MIGRATION_TARGET` is still `0002_catalog_media_foundation.sql`.
+2. Clone `main` at the merged commit into a clean directory and confirm `d1/PRODUCTION_MIGRATION_TARGET` is still `0003_catalog_add_missing_tools_20261214.sql`.
 3. Install, typecheck and build exactly as CI does:
 
 ```bash

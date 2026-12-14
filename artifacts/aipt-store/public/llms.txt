@@ -46,6 +46,163 @@
 - GitHub Copilot Pro and Pro+ Personal
 - Cursor Pro and Pro+ Personal
 - Replit Core Personal
+## More plans listed (added 2026-12-14)
+
+### AI Text & Writing
+- Abacus.AI: ChatLLM
+- Anyword: Starter
+- Arvow: Solo
+- ChatHub: Pro
+- Consensus: Pro, Deep
+- Copy.ai: Chat
+- Copyleaks: Personal
+- DeepL: Individual
+- Frase: Starter, Professional, Scale
+- Genspark: Plus, Pro
+- Google AI Ultra: 5x, 20x
+- HyperWrite: Premium, Ultra
+- Jasper: Creator, Pro
+- Jenni AI: Plus, Pro
+- Kagi: Starter
+- Kimi: Plus
+- Meta: One Core
+- Monica: Max, Ultra
+- Paperguide: Plus, Pro
+- Poe: 10K Points per Day, 660K Points per Month, 1.65M Points per Month
+- Quizlet: Plus
+- Rytr: Lite, Pro
+- SciSpace: Premium, Advanced, Max
+- Sudowrite: Hobby & Student, Professional, Max
+- Wolfram|Alpha: Pro, Pro Premium
+- Wordtune: Advanced
+- Writesonic: Starter
+
+### AI Image & Design
+- 3D AI Studio: Basic
+- AdCreative.ai: Starter, Professional
+- Adobe Creative Cloud: Photography 1 TB, Standard
+- Adobe Express: Premium
+- Adobe Firefly: Standard, Pro
+- Adobe Lightroom: Lightroom
+- Artbreeder: Starter
+- Arthize: Pro
+- Civitai: Bronze, Silver, Gold
+- Claid.ai: Essentials
+- Clipdrop: Pro
+- Designs.ai: Go, Plus, Pro
+- Figma: Collab (workspace seat), Dev (workspace seat)
+- Fotor: Pro
+- Leonardo.Ai: Essential, Premium
+- Napkin AI: Plus, Pro
+- Photoroom: Pro, Max, Ultra
+- Pixlr: Plus
+- Recraft: Basic, Pro
+
+### AI Productivity
+- Ahrefs: Starter, Lite, Standard
+- AiPPT: Plus
+- Airtable: Business (workspace seat)
+- AnswerThePublic: Starter
+- Beautiful.ai: Pro
+- Brain.fm: Monthly
+- ClickUp: Core, Unlimited, Business (workspace seat)
+- Decktopus: Pro
+- Fathom: Premium
+- Fireflies.ai: Pro, Business (workspace seat)
+- Google Workspace: Business Starter (workspace seat), Business Standard (workspace seat)
+- Granola: Business (workspace seat)
+- Hootsuite: Standard Annual
+- HubSpot: Starter Customer Platform
+- Julius AI: Plus, Pro
+- Mailchimp: Essentials
+- MeetGeek: Pro, Business (workspace seat)
+- Microsoft 365: Premium, Family
+- Miro: Business (workspace seat)
+- Moz Pro: Standard, Medium, Large
+- Notion: Plus, Business with Notion AI (workspace seat)
+- Ocoya: Team (workspace seat), Agency (workspace seat)
+- Otter.ai: Pro
+- Pitch: Plus, Plus Annual
+- Plus AI: Basic, Pro, Max
+- Polymer: Starter
+- Predis.ai: Core, Rise
+- Read AI: Pro, Enterprise (workspace seat)
+- SE Ranking: Core, Growth
+- Semrush: SEO Classic Pro
+- Simplified: Pro, Business (workspace seat), Growth
+- SlidesAI: Pro, Premium
+- Surfer SEO: Discovery
+- TimeOS: Pro, Max
+- tl;dv: Pro, Business (workspace seat)
+- Yoodli: Pro
+
+### AI Video & Audio
+- Akool: Starter, Pro, Pro Max
+- Animoto: Basic
+- AnySpeech: Basic
+- Argil: Pro
+- Auphonic: S
+- Boomy: Creator
+- CapCut: Pro, Standard
+- Captions: Frontier, Basic
+- Cartesia: Pro, Startup, Scale
+- Choppity: Starter
+- Cleanvoice: 10 Hours
+- Colossyan: Professional
+- D-ID: Lite, Pro, Advanced
+- DeepMotion: Starter
+- Descript: Pro, Hobbyist, Creator
+- Dubverse: Pro
+- Elai.io: Creator
+- Filmora: Basic
+- Hailuo AI: Pro, Master
+- HeyGen: Creator
+- Higgsfield: Basic
+- invideo AI: Basic, Pro, Ultra
+- Krisp: Core, Advanced
+- LALAL.AI: Lite
+- Loom: Business (workspace seat), Business plus AI (workspace seat)
+- LTX Studio: Lite, Standard, Pro
+- Murf AI: Creator
+- MusicGPT: Plus, Pro
+- OpusClip: Starter, Pro
+- Pictory: Starter
+- PixVerse: Standard, Pro, Premium
+- Soundraw: Creator, Artist Starter, Artist Pro
+- Speechify: Premium, Studio Starter Annual
+- Stable Audio: Solo
+- Tavus: Starter
+- Udio: Standard
+- VEED: Creator, Lite, Pro
+- Vidu: Standard, Premium
+- Vizard: Creator, Business (workspace seat)
+
+### AI Code & Dev
+- Alibaba Cloud Model Studio: Token Plan Lite
+- Amazon Q Developer: Pro
+- Augment Code: Standard
+- Base44: Starter
+- Bolt: Pro, Teams (workspace seat)
+- Devin: Pro, Max
+- JetBrains AI: Pro, Ultimate
+- LM Studio: Bionic+
+- Lovable: Lite, Pro 100 Credits, Business (workspace seat)
+- Ollama: Pro
+- Qodo: Pro Team (workspace seat)
+- v0: Plus
+
+### AI Automation
+- AutoGPT: Pro
+- Bardeen: Basic
+- Chatbase: Hobby
+- Dify: Professional
+- DocsBot: Personal
+- Flowise: Starter, Pro
+- Gumloop: Pro
+- Lindy: Team (workspace seat)
+- Make: Pro, Teams (workspace seat)
+- Manus: Max, Team (workspace seat), Pro 4000 Credits, Customizable
+- Relevance AI: Pro
 
 ## Links
 
