@@ -9,6 +9,7 @@ import Footer from "@/components/footer";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
+import { CHAT_WIDGET_ON } from "@/lib/web-chat";
 
 // Eagerly loaded — needed for first paint
 import Home from "@/pages/home";
@@ -40,6 +41,9 @@ const AdminProducts = lazy(() => import("@/pages/admin/products"));
 const AdminProductMedia = lazy(() => import("@/pages/admin/product-media"));
 const AdminMedia = lazy(() => import("@/pages/admin/media"));
 const AdminCustomers = lazy(() => import("@/pages/admin/customers"));
+
+// Off unless the build sets VITE_CHAT_WIDGET=on; then loaded after the page.
+const ChatWidget = lazy(() => import("@/components/chat-widget"));
 
 const PageLoader = () => (
   <div className="max-w-6xl mx-auto px-4 py-20">
@@ -136,6 +140,9 @@ function AppInner() {
         </ErrorBoundary>
       </div>
       {!isAdminRoute && <Footer />}
+      {CHAT_WIDGET_ON && !isAdminRoute && (
+        <Suspense fallback={null}><ChatWidget /></Suspense>
+      )}
     </div>
     </ErrorBoundary>
   );
