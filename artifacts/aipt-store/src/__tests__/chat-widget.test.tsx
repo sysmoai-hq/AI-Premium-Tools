@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import ChatWidget from "../components/chat-widget";
-import { CHAT_WIDGET_ON, safeActions } from "../lib/web-chat";
+import { CHAT_WIDGET_ON } from "../lib/web-chat";
 import { WHATSAPP_URL } from "../config/contact";
 
 let host: HTMLDivElement;
@@ -53,15 +53,16 @@ test("opening says it is AI, offers a person, and sends nothing", async () => {
 });
 
 test("a message goes to this site's own route and the reply is plain text", async () => {
-  fetchMock.mockResolvedValue(answer({ reply: "<img src=x onerror=alert(1)> ঠিক আছে", actions: [{ label: "Guide", url: "/ai-tools-guide" }] }));
+  fetchMock.mockResolvedValue(answer({ replies: ["<img src=x onerror=alert(1)> ঠিক আছে", "দ্বিতীয় উত্তর"], handoff: false }));
   await open();
   await say("থিসিস লিখছি");
   const [path, init] = fetchMock.mock.calls[0];
   expect(path).toBe("/api/chat");
-  expect(JSON.parse(init.body)).toMatchObject({ message: "থিসিস লিখছি", lang: "bn", page: "/" });
+  expect(JSON.parse(init.body)).toMatchObject({ text: "থিসিস লিখছি", lang: "bn", page: "/" });
   expect(host.querySelector('[role="log"] img')).toBeNull();
   expect(host.textContent).toContain("<img src=x");
-  expect(host.querySelector('a[href="/ai-tools-guide"]')).not.toBeNull();
+  expect(host.textContent).toContain("দ্বিতীয় উত্তর");
+  expect(host.textContent).not.toContain("টিম এই চ্যাটে উত্তর দিতে পারে না");
 });
 
 test("when the chat is unavailable the visitor is sent to WhatsApp", async () => {
@@ -72,7 +73,7 @@ test("when the chat is unavailable the visitor is sent to WhatsApp", async () =>
 });
 
 test("the chat is called deleted only when the server confirms it", async () => {
-  fetchMock.mockResolvedValueOnce(answer({ reply: "ঠিক আছে" }));
+  fetchMock.mockResolvedValueOnce(answer({ replies: ["ঠিক আছে"], handoff: false }));
   await open();
   await say("hello");
   const before = sessionStorage.getItem("aipt_chat_session");
@@ -86,8 +87,9 @@ test("the chat is called deleted only when the server confirms it", async () => 
   expect(sessionStorage.getItem("aipt_chat_session")).toBeNull();
 });
 
-test("links outside this site and AIPT's WhatsApp are dropped", () => {
-  const urls = ["/products/1", `${WHATSAPP_URL}?text=hi`, "//evil.example", "/\\evil.example", "javascript:alert(1)", "https://wa.me/123", "https://evil.example"];
-  expect(safeActions(urls.map((url) => ({ label: "x", url }))).map((a) => a.url)).toEqual(urls.slice(0, 2));
-  expect(safeActions("nope")).toEqual([]);
+test("after a hand-over the visitor is told to use WhatsApp, also when there is no reply text", async () => {
+  fetchMock.mockImplementation(async () => answer({ replies: [], handoff: false }));
+  await open();
+  await say("মানুষ");
+  expect(host.textContent).toContain("টিম এই চ্যাটে উত্তর দিতে পারে না");
 });

@@ -1,14 +1,12 @@
 // Browser side of the AIPT web chat. It calls only this site's own /api/chat.
 // The visible switch is the build flag below; the server has its own switch
 // (functions/lib/web-chat.ts). Both are off unless somebody sets them.
-import { WHATSAPP_URL } from "@/config/contact";
 
 export const CHAT_WIDGET_ON = import.meta.env.VITE_CHAT_WIDGET === "on";
 export const MAX_MESSAGE_CHARS = 1000;
 
 export type Lang = "bn" | "en";
-export type ChatAction = { label: string; url: string };
-export type ChatReply = { ok: true; reply: string; actions: ChatAction[] } | { ok: false; reason: "busy" | "unavailable" };
+export type ChatReply = { ok: true; replies: string[]; handoff: boolean } | { ok: false; reason: "busy" | "unavailable" };
 
 const SESSION_KEY = "aipt_chat_session";
 
@@ -33,30 +31,20 @@ export function forgetSession(): void {
   }
 }
 
-/** Only this site's own pages and AIPT's own WhatsApp may become a link. */
-export function safeActions(value: unknown): ChatAction[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter((a): a is ChatAction => {
-      if (!a || typeof a.label !== "string" || !a.label.trim() || typeof a.url !== "string") return false;
-      return /^\/(?![/\\])/.test(a.url) || a.url === WHATSAPP_URL || a.url.startsWith(`${WHATSAPP_URL}?`);
-    })
-    .slice(0, 3)
-    .map(({ label, url }) => ({ label: label.slice(0, 60), url }));
-}
-
 async function post(path: string, body: unknown): Promise<Response> {
-  return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(35_000) });
 }
 
-export async function sendChat(sessionId: string, message: string, lang: Lang, page: string): Promise<ChatReply> {
+export async function sendChat(sessionId: string, text: string, lang: Lang, page: string): Promise<ChatReply> {
   try {
-    const res = await post("/api/chat", { session_id: sessionId, message, lang, page });
+    const res = await post("/api/chat", { session_id: sessionId, message_id: crypto.randomUUID(), text, lang, page });
     if (res.status === 429) return { ok: false, reason: "busy" };
     if (!res.ok) return { ok: false, reason: "unavailable" };
     const data = await res.json();
-    if (typeof data?.reply !== "string" || !data.reply.trim()) return { ok: false, reason: "unavailable" };
-    return { ok: true, reply: data.reply, actions: safeActions(data.actions) };
+    if (!Array.isArray(data?.replies)) return { ok: false, reason: "unavailable" };
+    const replies = data.replies.filter((r: unknown): r is string => typeof r === "string" && r.trim() !== "");
+    // No reply text means a person has taken over the chat.
+    return { ok: true, replies, handoff: data.handoff === true || replies.length === 0 };
   } catch {
     return { ok: false, reason: "unavailable" };
   }

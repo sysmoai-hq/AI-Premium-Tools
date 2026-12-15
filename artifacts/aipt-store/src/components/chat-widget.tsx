@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
 import { Send, Trash2, X } from "lucide-react";
 import { WHATSAPP_URL } from "@/config/contact";
-import { MAX_MESSAGE_CHARS, chatSession, eraseChat, forgetSession, sendChat, type ChatAction, type Lang } from "@/lib/web-chat";
+import { MAX_MESSAGE_CHARS, chatSession, eraseChat, forgetSession, sendChat, type Lang } from "@/lib/web-chat";
 
-type Line = { from: "you" | "ai" | "note"; text: string; actions?: ChatAction[] };
+type Line = { from: "you" | "ai" | "note"; text: string };
 
 const TEXT = {
   bn: {
@@ -23,6 +23,7 @@ const TEXT = {
     waiting: "লিখছে…",
     busy: "একটু বেশি দ্রুত হয়ে গেছে। কিছুক্ষণ পরে আবার লিখুন, অথবা WhatsApp-এ টিমকে জানান।",
     unavailable: "এখন উত্তর দিতে পারছি না। WhatsApp-এ টিমকে লিখুন, সকাল ১০টা থেকে রাত ১১টা পর্যন্ত কেউ থাকেন।",
+    handoff: "টিম এই চ্যাটে উত্তর দিতে পারে না। নিচের WhatsApp লিংকে লিখুন, সেখানে একজন মানুষ কথা বলবেন।",
     whatsapp: "WhatsApp-এ মানুষের সাথে কথা বলুন",
     you: "আপনি",
   },
@@ -42,6 +43,7 @@ const TEXT = {
     waiting: "Typing…",
     busy: "That was a little fast. Try again in a moment, or message the team on WhatsApp.",
     unavailable: "I can't answer right now. Please message the team on WhatsApp, 10am to 11pm.",
+    handoff: "The team cannot reply in this chat. Use the WhatsApp link below and a person will talk to you there.",
     whatsapp: "Talk to a person on WhatsApp",
     you: "You",
   },
@@ -78,12 +80,9 @@ export default function ChatWidget() {
     setBusy(true);
     setLines((old) => [...old, { from: "you", text: message }]);
     const result = await sendChat(chatSession(), message, lang, page);
-    setLines((old) => [
-      ...old,
-      result.ok
-        ? { from: "ai", text: result.reply, actions: result.actions }
-        : { from: "note", text: t[result.reason] },
-    ]);
+    const answer: Line[] = result.ok ? result.replies.map((text) => ({ from: "ai", text })) : [{ from: "note", text: t[result.reason] }];
+    if (result.ok && result.handoff) answer.push({ from: "note", text: t.handoff });
+    setLines((old) => [...old, ...answer]);
     setBusy(false);
   }
 
@@ -140,11 +139,6 @@ export default function ChatWidget() {
           <div key={i} className={line.from === "you" ? "ml-8 rounded-xl bg-violet-600 p-3 text-white" : "mr-4 rounded-xl bg-muted p-3"}>
             {line.from === "you" && <span className="sr-only">{t.you}: </span>}
             <p className="whitespace-pre-wrap break-words">{line.text}</p>
-            {line.actions?.map((a) => (
-              <a key={a.url} href={a.url} className="mt-2 block font-semibold underline" {...(a.url.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
-                {a.label}
-              </a>
-            ))}
           </div>
         ))}
         {busy && <p className="text-xs text-muted-foreground">{t.waiting}</p>}
