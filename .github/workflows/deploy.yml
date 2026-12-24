@@ -65,10 +65,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/aipt-release
-          pnpm exec wrangler pages functions build functions \
+          pnpm exec wrangler pages functions build functions --project-directory=. \
             --outfile=/tmp/aipt-release/_worker.bundle \
             --output-config-path=/tmp/aipt-release/functions-filepath-routing-config.json \
-            --output-routes-path=/tmp/aipt-release/_routes.json
+            --build-metadata-path=/tmp/aipt-release/build-metadata.json
 
       # The exact files this commit would release, so a release can be checked and
       # published from the CI build instead of a rebuild on a workstation.
