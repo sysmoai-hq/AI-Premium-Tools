@@ -62,11 +62,13 @@ jobs:
           VITE_SITE_URL: 'https://aipremium.tools'
 
       - name: Compile Cloudflare Pages Functions
-        run: >
-          pnpm exec wrangler pages functions build functions
-          --outfile=/tmp/aipt-release/_worker.bundle
-          --output-config-path=/tmp/aipt-release/functions-filepath-routing-config.json
-          --output-routes-path=/tmp/aipt-release/_routes.json
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/aipt-release
+          pnpm exec wrangler pages functions build functions \
+            --outfile=/tmp/aipt-release/_worker.bundle \
+            --output-config-path=/tmp/aipt-release/functions-filepath-routing-config.json \
+            --output-routes-path=/tmp/aipt-release/_routes.json
 
       # The exact files this commit would release, so a release can be checked and
       # published from the CI build instead of a rebuild on a workstation.
