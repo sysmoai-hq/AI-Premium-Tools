@@ -25,6 +25,11 @@ jobs:
     timeout-minutes: 8
 
     steps:
+      - name: Checkout release guard and approved register
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
       - name: Probe canonical production
         shell: bash
         run: |
@@ -215,6 +220,22 @@ jobs:
             exit 1
           fi
         id: production_probe
+
+      # Status codes cannot see a site whose scripts never load: Pages answers a
+      # missing file with index.html and HTTP 200. This step checks that the live
+      # page loads real JS/CSS and that every approved plan and price is served.
+      # On a pull request it only informs, so a fix for a broken site can merge.
+      - name: Verify live assets and full catalog
+        if: success() || failure()
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          node scripts/aipt-release-asset-guard.mjs --url https://aipremium.tools > /tmp/aipt-assets.txt 2>&1 || status=$?
+          { printf '\n## Assets and full catalog\n\n```\n'; head -c 6000 /tmp/aipt-assets.txt; printf '\n```\n'; } | tee -a /tmp/aipt-monitor-report.md >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/aipt-assets.txt
+          exit "$status"
 
       - name: Open or update production incident
         if: failure() && github.event_name != 'pull_request'
