@@ -18,11 +18,15 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
+// The store is always served from the domain root. BASE_PATH is optional; if it is
+// set it must be exactly "/". Git Bash on Windows silently rewrites BASE_PATH=/ to
+// "C:/Program Files/Git/", which on 2026-12-14 shipped a site whose JS and CSS
+// URLs did not exist. Any other value stops the build.
+const basePath = process.env.BASE_PATH || "/";
 
-if (!basePath) {
+if (basePath !== "/") {
   throw new Error(
-    "BASE_PATH environment variable is required but was not provided.",
+    `BASE_PATH must be "/" but is "${basePath}". On Windows Git Bash, leave BASE_PATH unset (it defaults to "/").`,
   );
 }
 

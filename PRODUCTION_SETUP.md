@@ -155,12 +155,12 @@ Until #302 is closed, production is released by the owner from an operator works
 
 1. Merge the change to `main` through a pull request with a green `validate` check.
 2. Clone `main` at the merged commit into a clean directory and confirm `d1/PRODUCTION_MIGRATION_TARGET` is still `0003_catalog_add_missing_tools_20261214.sql`.
-3. Install, typecheck and build exactly as CI does:
+3. Install, typecheck and build exactly as CI does. Do not set `BASE_PATH`: it defaults to `/`, and Git Bash on Windows turns a typed `/` into `C:/Program Files/Git/`, which broke production from 2026-12-14. The build now stops on any other value, and ends with `scripts/aipt-release-asset-guard.mjs`, which must print `PASS`:
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm run typecheck
-PORT=8080 BASE_PATH=/ VITE_SITE_URL=https://aipremium.tools \
+PORT=8080 VITE_SITE_URL=https://aipremium.tools \
   pnpm --filter @workspace/aipt-store run build
 ```
 
@@ -173,7 +173,19 @@ pnpm exec wrangler pages deploy artifacts/aipt-store/dist/public \
   --commit-hash=<merged main SHA>
 ```
 
-6. Verify live: `/api/healthz`, `/api/db-schema`, product API, numeric-to-slug 301s, 404s, sitemap, security headers, checkout page; then run the Production Monitor, Commerce and Data Integrity Watch, and Deep SEO and Content Audit workflows on `main`.
+6. Verify the served release: assets, every approved plan and every price. If this fails, roll back to the id from step 4:
+
+```bash
+node scripts/aipt-release-asset-guard.mjs --url https://aipremium.tools
+```
+
+7. Verify live: `/api/healthz`, `/api/db-schema`, product API, numeric-to-slug 301s, 404s, sitemap, security headers, checkout page; then run the Production Monitor, Commerce and Data Integrity Watch, and Deep SEO and Content Audit workflows on `main`.
+
+### How a catalog change reaches the live site
+
+- Products and prices are read from D1 at request time; they are not baked into the build. A row shows only if it is active in D1 **and** its name, price and state match `functions/lib/commercial-policy.ts`.
+- A new plan or a new price therefore needs all of: `ops/aipt-pricing-v2.json`, `commercial-policy.ts`, a D1 migration (section 4), and a release (this section). If only one side changes, the plan disappears from the site instead of showing a wrong price.
+- `aipt-release-asset-guard.mjs --url` compares the served list with the register, and the hourly Production Monitor runs it, so a missing plan or a changed price opens an incident.
 
 Never deploy an unmerged branch, and never use a manual deploy to get around a failing CI check.
 

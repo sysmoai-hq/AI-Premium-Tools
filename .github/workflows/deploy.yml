@@ -61,6 +61,30 @@ jobs:
           BASE_PATH: '/'
           VITE_SITE_URL: 'https://aipremium.tools'
 
+      - name: Compile Cloudflare Pages Functions
+        run: >
+          pnpm exec wrangler pages functions build functions
+          --outfile=/tmp/aipt-release/_worker.bundle
+          --output-config-path=/tmp/aipt-release/functions-filepath-routing-config.json
+          --output-routes-path=/tmp/aipt-release/_routes.json
+
+      # The exact files this commit would release, so a release can be checked and
+      # published from the CI build instead of a rebuild on a workstation.
+      - name: Collect release files
+        run: |
+          set -euo pipefail
+          test -s /tmp/aipt-release/_worker.bundle
+          cp -r artifacts/aipt-store/dist/public /tmp/aipt-release/public
+          cd /tmp/aipt-release && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+
+      - name: Keep release files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aipt-release-files
+          path: /tmp/aipt-release
+          include-hidden-files: true
+          retention-days: 14
+
   deploy-production:
     # Emergency review-only freeze. No production publish until AIPT owner
     # separately approves a SHA-pinned, manual release procedure.
