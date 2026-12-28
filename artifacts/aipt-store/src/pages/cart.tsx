@@ -51,7 +51,7 @@ export default function Cart({ items, total, onRemove, onUpdateQuantity }: CartP
         {suggestions.length > 0 && (
           <div className="mt-16 text-left">
             <h3 className="font-bold text-xl mb-5 text-center flex items-center justify-center gap-2" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <Sparkles className="h-5 w-5 text-primary" /> Customer favourites
+              <Sparkles className="h-5 w-5 text-primary" /> Featured plans
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {suggestions.map(p => {

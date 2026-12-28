@@ -153,7 +153,12 @@ type ProductRow = {
   commercial_state?: string | null;
 };
 
-type FallbackLink = { href: string; label: string };
+type FallbackLink = {
+  href: string;
+  label: string;
+  /** Plain text after the link, e.g. the approved price. */
+  note?: string;
+};
 
 /**
  * Crawlable content written into #root for an indexable page. React's createRoot().render()
@@ -214,7 +219,7 @@ export function renderFallback(fallback: Fallback, description: string): string 
   parts.push(`<h1>${escapeHtml(fallback.heading)}</h1>`);
   if (description) parts.push(`<p>${escapeHtml(description)}</p>`);
   if (fallback.detail) parts.push(`<p>${escapeHtml(fallback.detail)}</p>`);
-  if (fallback.links?.length) parts.push(`<ul>${fallback.links.map((l) => `<li>${anchor(l)}</li>`).join("")}</ul>`);
+  if (fallback.links?.length) parts.push(`<ul>${fallback.links.map((l) => `<li>${anchor(l)}${l.note ? ` ${escapeHtml(l.note)}` : ""}</li>`).join("")}</ul>`);
   parts.push(`<nav aria-label="Site">${SITE_LINKS.map(anchor).join(" · ")}</nav>`);
   return `<main style="max-width:48rem;margin:0 auto;padding:1.5rem 1rem;font-family:system-ui,sans-serif;line-height:1.5">${parts.join("")}</main>`;
 }
@@ -283,7 +288,7 @@ async function staticPageFallback(db: D1Database, pathname: string, meta: PageMe
   if (pathname !== "/products") return { heading: meta.heading };
   try {
     const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);
-    return { heading: meta.heading, links: products.map(({ row, path }) => ({ href: path, label: row.name })) };
+    return { heading: meta.heading, links: products.map(({ row, path }) => ({ href: path, label: row.name, note: bdtPrice(row.price_bdt) })) };
   } catch (err) {
     console.error("[aipt-seo] /products fallback list failed or timed out (D1); serving the page without it", err);
     return { heading: meta.heading };

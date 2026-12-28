@@ -413,7 +413,7 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
               <Badge variant="outline" className="font-medium">{durationDays} days access</Badge>
               {product.is_featured && (
                 <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border-0">
-                  ⭐ Bestseller
+                  ⭐ Featured
                 </Badge>
               )}
               {inStock ? (
