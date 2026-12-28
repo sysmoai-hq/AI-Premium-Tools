@@ -21,6 +21,7 @@ const Checkout = lazy(() => import("@/pages/checkout"));
 const OrderSuccess = lazy(() => import("@/pages/order-success"));
 const TrackOrder = lazy(() => import("@/pages/track-order"));
 const Faq = lazy(() => import("@/pages/faq"));
+const ClaudePrice = lazy(() => import("@/pages/claude-price"));
 const About = lazy(() => import("@/pages/about"));
 const Contact = lazy(() => import("@/pages/contact"));
 const ShippingPolicy = lazy(() => import("@/pages/shipping-policy"));
@@ -96,6 +97,7 @@ function AppInner() {
           <Route path="/order-success/:id" component={OrderSuccess} />
           <Route path="/track-order" component={TrackOrder} />
           <Route path="/faq" component={Faq} />
+          <Route path="/claude-price-bangladesh" component={ClaudePrice} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
           <Route path="/shipping-policy" component={ShippingPolicy} />
