@@ -41,6 +41,13 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       "Browse selected premium AI subscriptions with current BDT pricing. Pay via bKash, Nagad, Rocket, Upay or bank transfer.",
     index: true,
   },
+  "/claude-price-bangladesh": {
+    heading: "Claude Price in Bangladesh",
+    title: "Claude Price in Bangladesh — Pro, Max and Team in BDT | AIPT",
+    description:
+      "Current AIPT prices in BDT for Claude Pro, Claude Max and Claude Team, who each plan suits, and how to order from Bangladesh without an international card.",
+    index: true,
+  },
   "/faq": {
     heading: "Frequently Asked Questions",
     title: "FAQ — AI Subscriptions in Bangladesh | AIPT",
@@ -277,9 +284,22 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
+/** The Claude plans with their approved prices; without them (D1 slow or down) the page keeps its heading and intro. */
+async function claudePriceFallback(db: D1Database, heading: string): Promise<Fallback> {
+  try {
+    const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);
+    const plans = products.filter(({ path }) => path.startsWith("/products/claude-"));
+    return { heading, links: plans.map(({ row, path }) => ({ href: path, label: `${row.name}: ${bdtPrice(row.price_bdt)}` })) };
+  } catch (err) {
+    console.error("[aipt-seo] Claude price list failed or timed out (D1); serving the page without it", err);
+    return { heading };
+  }
+}
+
 /** Static page fallback; /products also lists every sellable product (the list is dropped, not the page, if D1 fails). */
 async function staticPageFallback(db: D1Database, pathname: string, meta: PageMeta): Promise<Fallback | undefined> {
   if (!meta.index || !meta.heading) return undefined;
+  if (pathname === "/claude-price-bangladesh") return claudePriceFallback(db, meta.heading);
   if (pathname !== "/products") return { heading: meta.heading };
   try {
     const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);

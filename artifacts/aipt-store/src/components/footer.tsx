@@ -180,6 +180,11 @@ export default function Footer() {
                     <span className="text-muted-foreground hover:text-foreground cursor-pointer transition-colors" data-testid="footer-ai-tools-guide">AI Tools Guide</span>
                   </Link>
                 </div>
+                <div>
+                  <Link href="/claude-price-bangladesh">
+                    <span className="text-muted-foreground hover:text-foreground cursor-pointer transition-colors" data-testid="footer-claude-price">Claude Price in Bangladesh</span>
+                  </Link>
+                </div>
                 {categories?.slice(0, 7).map(cat => (
                   <div key={cat.id}>
                     <Link href={`/products?category_id=${cat.id}`}>
