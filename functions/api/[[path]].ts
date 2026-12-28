@@ -99,6 +99,31 @@ function toCustomer(r: Record<string, unknown>) {
   };
 }
 
+type CustomerInput = { name: string; phone: string; email?: string; university?: string };
+
+/** Validates the public checkout form. Returns the clean input, or an error message. */
+function parseCustomerInput(b: Record<string, unknown> | null): CustomerInput | string {
+  if (!b || typeof b !== "object") return "Invalid JSON body";
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const name = text(b.name);
+  const phone = text(b.phone);
+  const email = text(b.email);
+  const university = text(b.university);
+  if (!name || name.length > 120) return "Name must be 1–120 characters";
+  if (digitsOnly(phone).length < 10 || phone.length > 20) return "Invalid phone number";
+  if (email.length > 200 || university.length > 200) return "Field too long";
+  return { name, phone, email: email || undefined, university: university || undefined };
+}
+
+/**
+ * What the public checkout gets back. It repeats only what the caller just typed plus the
+ * id needed to place the order. A phone number is not proof of identity, so a stored
+ * record is never read back here, and a known and a new number get the same answer.
+ */
+function customerReceipt(id: number, input: CustomerInput) {
+  return { id, ...input, order_count: 0, total_spent_bdt: 0, created_at: new Date().toISOString() };
+}
+
 function toReview(r: Record<string, unknown>) {
   return {
     id: r.id,
@@ -161,8 +186,8 @@ async function loadOrder(db: D1Database, id: number) {
   };
 }
 
-function stripPii<T extends { customer_phone?: unknown; payment_ref?: unknown; notes?: unknown }>(order: T) {
-  const { customer_phone: _p, payment_ref: _r, notes: _n, ...safe } = order;
+function stripPii<T extends { customer_name?: unknown; customer_phone?: unknown; payment_ref?: unknown; notes?: unknown }>(order: T) {
+  const { customer_name: _c, customer_phone: _p, payment_ref: _r, notes: _n, ...safe } = order;
   return safe;
 }
 
@@ -304,6 +329,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       const name = String(b.customer_name ?? "").replace(/<[^>]*>/g, "").trim();
       if (body.length < 10 || body.length > 2000) return errorJson("Review body must be 10–2000 characters", 400);
       if (name.length < 1 || name.length > 120) return errorJson("Name must be 1–120 characters", 400);
+      const rating = Number(b.rating);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) return errorJson("Rating must be a whole number from 1 to 5", 400);
 
       let verifiedOrderId: number | null = null;
       if (b.order_id && b.customer_phone) {
@@ -323,22 +350,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
           `INSERT INTO reviews (product_id, order_id, customer_name, customer_phone, rating, title, body, status)
            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
         )
-        .bind(b.product_id, verifiedOrderId, name, b.customer_phone ?? null, b.rating, b.title ?? null, body)
+        .bind(b.product_id, verifiedOrderId, name, b.customer_phone ?? null, rating, b.title ?? null, body)
         .run();
       return json({ id: result.meta.last_row_id, status: "pending" }, 201);
     }
 
     // customers
     if (path === "/customers" && method === "POST") {
-      const b = await request.json<Record<string, unknown>>();
-      const existing = await db.prepare(`SELECT * FROM customers WHERE phone = ?`).bind(b.phone).first<Record<string, unknown>>();
-      if (existing) return json(toCustomer({ ...existing, order_count: 0, total_spent_bdt: 0 }), 201);
+      const input = parseCustomerInput(await request.json<Record<string, unknown>>().catch(() => null));
+      if (typeof input === "string") return errorJson(input, 400);
+      const existing = await db.prepare(`SELECT id FROM customers WHERE phone = ?`).bind(input.phone).first<{ id: number }>();
+      if (existing) return json(customerReceipt(existing.id, input), 201);
       const result = await db
         .prepare(`INSERT INTO customers (name, phone, email, university) VALUES (?, ?, ?, ?)`)
-        .bind(b.name, b.phone, b.email ?? null, b.university ?? null)
+        .bind(input.name, input.phone, input.email ?? null, input.university ?? null)
         .run();
-      const row = await db.prepare(`SELECT * FROM customers WHERE id = ?`).bind(result.meta.last_row_id).first<Record<string, unknown>>();
-      return json(toCustomer({ ...row!, order_count: 0, total_spent_bdt: 0 }), 201);
+      return json(customerReceipt(Number(result.meta.last_row_id), input), 201);
     }
 
     if (path === "/customers" && method === "GET") {
@@ -403,7 +430,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       }
 
       const result = await loadOrder(db, orderId as number);
-      return json(result, 201);
+      return json(result && !isAdmin(request, env) ? stripPii(result) : result, 201);
     }
 
     if (path === "/orders" && method === "GET") {

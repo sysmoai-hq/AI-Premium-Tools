@@ -34,7 +34,8 @@ router.post("/customers", async (req, res) => {
   // Upsert by phone number
   const existing = await db.select().from(customersTable).where(eq(customersTable.phone, parsed.data.phone)).limit(1);
   if (existing.length > 0) {
-    res.status(201).json({ ...existing[0], order_count: 0, total_spent_bdt: 0, created_at: existing[0].createdAt.toISOString() });
+    // A phone number is not proof of identity: repeat only what the caller typed, never the stored record.
+    res.status(201).json({ id: existing[0].id, ...parsed.data, order_count: 0, total_spent_bdt: 0, created_at: new Date().toISOString() });
     return;
   }
 
