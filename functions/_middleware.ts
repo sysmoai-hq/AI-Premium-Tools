@@ -5,6 +5,7 @@ import {
 } from "./lib/commercial-policy";
 import { productSeo } from "./lib/product-seo";
 import { loadSlugOwners, ownedSlug } from "./lib/product-slugs";
+import { pagesAliasResponse } from "./lib/pages-alias";
 import { handlePageRequest } from "./lib/seo-routing";
 
 interface Env {
@@ -292,11 +293,17 @@ async function governedOrderCreate(context: EventContext<Env, string, unknown>):
     throw error;
   }
 
+  // customer_id comes from the caller, so the stored name and phone behind it are never returned.
   const order = await loadOrder(context.env, inserted.id);
-  return json(order, 201);
+  if (!order) return jsonError("Order could not be loaded", 500);
+  const { customer_name: _name, customer_phone: _phone, ...receipt } = order;
+  return json(receipt, 201);
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
+  const aliasResponse = pagesAliasResponse(context.request);
+  if (aliasResponse) return aliasResponse;
+
   const url = new URL(context.request.url);
   const isApi = url.pathname === "/api" || url.pathname.startsWith("/api/");
   if (!isApi) return handlePageRequest(context.request, context.env.DB, () => context.next());

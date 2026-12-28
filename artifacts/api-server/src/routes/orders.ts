@@ -105,7 +105,7 @@ function digitsOnly(s: string | null | undefined): string {
 function stripPii(order: FullOrder) {
   // Remove PII for non-admin callers — keep only fields safe to show on a
   // customer-facing order tracking page.
-  const { customer_phone: _phone, payment_ref: _ref, notes: _notes, ...safe } = order;
+  const { customer_name: _name, customer_phone: _phone, payment_ref: _ref, notes: _notes, ...safe } = order;
   return safe;
 }
 
@@ -204,8 +204,7 @@ router.post("/orders", async (req, res) => {
       .where(eq(productsTable.id, item.productId));
   }
 
-  // The customer just placed this order — they're allowed to see all of its
-  // PII fields (phone, payment ref, notes) on the order-success screen.
+  // customer_id comes from the caller, so the stored name and phone behind it are never returned.
   const result = await getOrderWithItems(order.id);
 
   syncInBackground(`order:${order.id}`, async () => {
@@ -213,7 +212,7 @@ router.post("/orders", async (req, res) => {
     await pushCustomerStatsToNotion(customer_id);
   });
 
-  res.status(201).json(result);
+  res.status(201).json(result && !req.isAdmin ? stripPii(result) : result);
 });
 
 router.get("/orders/:id", async (req, res) => {
