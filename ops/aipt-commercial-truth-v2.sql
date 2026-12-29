@@ -167,7 +167,8 @@ UPDATE products SET
     WHEN 'Frase Scale Personal' THEN 50190
     WHEN 'Genspark Plus Personal' THEN 4190
     WHEN 'Genspark Pro Personal' THEN 41990
-    WHEN 'Google AI Ultra 5x Personal' THEN 16790
+    WHEN 'Google AI Plus Personal' THEN 990
+    WHEN 'Google AI Ultra 5x Personal' THEN 10990
     WHEN 'Google AI Ultra 20x Personal' THEN 33590
     WHEN 'Google Workspace Business Starter — Workspace Seat' THEN 1790
     WHEN 'Google Workspace Business Standard — Workspace Seat' THEN 2590
@@ -411,6 +412,7 @@ WHERE name IN (
   'Frase Scale Personal',
   'Genspark Plus Personal',
   'Genspark Pro Personal',
+  'Google AI Plus Personal',
   'Google AI Ultra 5x Personal',
   'Google AI Ultra 20x Personal',
   'Google Workspace Business Starter — Workspace Seat',
