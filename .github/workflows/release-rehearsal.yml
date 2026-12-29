@@ -46,10 +46,10 @@ jobs:
           cp -r .wrangler/state /tmp/state-open
       - name: Rehearse on phone and desktop size
         run: |
-          pnpm exec wrangler pages dev --port 8788 > /tmp/dev-hold.log 2>&1 &
-          pnpm exec wrangler pages dev --port 8789 --persist-to /tmp/state-open --binding COMMERCE_ENABLED=true > /tmp/dev-open.log 2>&1 &
+          pnpm exec wrangler pages dev --ip 127.0.0.1 --port 8788 --inspector-port 9301 > /tmp/dev-hold.log 2>&1 &
+          pnpm exec wrangler pages dev --ip 127.0.0.1 --port 8789 --inspector-port 9302 --persist-to /tmp/state-open --binding COMMERCE_ENABLED=true > /tmp/dev-open.log 2>&1 &
           for p in 8788 8789; do for i in $(seq 1 90); do curl -sf -o /dev/null "http://127.0.0.1:$p/api/healthz" && break; sleep 1; done; done
-          node rehearsal/run.mjs || { tail -40 /tmp/dev-hold.log /tmp/dev-open.log; exit 1; }
+          node rehearsal/run.mjs || { for f in hold open; do echo "== $f"; tail -n 40 /tmp/dev-$f.log; done; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
