@@ -1,9 +1,9 @@
-name: Release rehearsal (all open drafts together)
+name: Price pages rehearsal
 
 # Test branch only. Builds the three drafts together and runs them on this runner: no deploy, no secrets, no live data.
 on:
   push:
-    branches: ['test/release-850-851-852']
+    branches: ['test/price-pages-release']
 
 permissions:
   contents: read
@@ -58,74 +58,3 @@ jobs:
           path: /tmp/rehearsal
           retention-days: 7
 
-  # Which npm packages end up in the files a visitor's browser loads, before and after the updates.
-  shipped-packages:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      matrix:
-        ref: ['main', 'test/release-850-851-852']
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          ref: ${{ matrix.ref }}
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - name: List shipped packages
-        working-directory: artifacts/aipt-store
-        env:
-          NODE_ENV: production
-          PORT: '8080'
-          BASE_PATH: '/'
-        run: |
-          pnpm exec vite build --config vite.config.ts --sourcemap --outDir /tmp/shipped --emptyOutDir > /dev/null
-          node -e 'const fs=require("fs"),path=require("path");const s=new Set();(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())w(p);else if(p.endsWith(".map"))for(const f of JSON.parse(fs.readFileSync(p)).sources){const m=/node_modules\/\.pnpm\/([^/]+)\//.exec(f);if(m)s.add(m[1].replace(/_.*$/,""));}}})("/tmp/shipped");console.log("SHIPPED "+[...s].sort().join(" "))'
-
-  # Takes one draft back out of the finished release and proves that the rest still builds and passes.
-  way-back:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { draft: 'fix/whatsapp-order-path', base: 'main' }
-          - { draft: 'seo/claude-price-page', base: 'main' }
-          - { draft: 'security/admin-session-and-order-proof', base: 'fix/customer-lookup-and-pages-dev-copy' }
-          - { draft: 'security/admin-session-and-order-proof', base: 'main' } # the same with #850, which it builds on
-          - { draft: 'fix/remove-newsletter-form', base: 'main' }
-          - { draft: 'price/google-ai-bangladesh', base: 'main' }
-          - { draft: 'security/dependency-updates', base: 'main' }
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-          cache: 'pnpm'
-      - name: Undo one merge
-        env:
-          DRAFT: ${{ matrix.draft }}
-          BASE: ${{ matrix.base }}
-        run: |
-          git config user.name rehearsal; git config user.email rehearsal@example.invalid
-          before=$(git rev-parse HEAD)
-          # Undo every commit of this draft, newest first, as reverting its merge on main would.
-          git revert --no-edit $(git rev-list --no-merges "origin/$BASE..origin/$DRAFT")
-          git diff --stat "$before" HEAD
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run typecheck
-      - run: pnpm --filter @workspace/aipt-store run test
-      - run: pnpm --filter @workspace/aipt-store run build
-        env:
-          PORT: '8080'
-          BASE_PATH: '/'
-          VITE_SITE_URL: 'https://aipremium.tools'
