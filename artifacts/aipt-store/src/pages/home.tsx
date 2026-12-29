@@ -240,7 +240,7 @@ export default function Home({ onAddToCart }: HomeProps) {
             <strong>AIPT (AI Premium Tools)</strong> is a Bangladesh-based store for premium AI subscriptions —
             ChatGPT Plus, Claude Pro, Google AI Pro, Perplexity, Midjourney, ElevenLabs, Cursor and more.
             We accept <strong>bKash, Nagad, Rocket, Upay, and bank transfer</strong> in BDT.
-            After payment verification, AIPT confirms the supported activation method and expected timing, and every subscription is
+            AIPT confirms the supported activation method on WhatsApp before you pay, and every subscription is
             supported on WhatsApp using your order ID. AIPT operates daily 10am–11pm Bangladesh time.
           </p>
         </div>
@@ -444,7 +444,7 @@ export default function Home({ onAddToCart }: HomeProps) {
             {[
               { icon: <Zap className="h-6 w-6" />, title: "Clear BDT Pricing", desc: "Each listed plan shows its current service price in BDT before you order." },
               { icon: <Users className="h-6 w-6" />, title: "Local Support", desc: "Ask AIPT on WhatsApp in Bangla or English before and after you order." },
-              { icon: <Clock className="h-6 w-6" />, title: "Activation Support", desc: "Pay via bKash, Nagad, or bank transfer. AIPT confirms the supported activation method after payment verification." },
+              { icon: <Clock className="h-6 w-6" />, title: "Activation Support", desc: "AIPT confirms the supported activation method on WhatsApp first, then you pay via bKash, Nagad, or bank transfer." },
             ].map(item => (
               <div key={item.title} className="text-center">
                 <div

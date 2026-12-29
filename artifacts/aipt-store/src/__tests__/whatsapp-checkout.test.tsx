@@ -1,5 +1,7 @@
 // While on-site ordering is on hold, checkout must never ask for money: it hands the order to WhatsApp.
 import { afterEach, expect, test, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BKASH_NUMBER, WHATSAPP_URL } from "../config/contact";
@@ -58,4 +60,11 @@ test("open: the full checkout form is still there", async () => {
 test("the order reference is dated and the message says not to expect payment first", () => {
   expect(newOrderRef(new Date(2026, 11, 29), () => 0)).toBe("WEB-1229-AAAA");
   expect(whatsappOrderMessage(ITEMS, 8079, "WEB-1229-AAAA")).toContain("before I pay");
+});
+
+test("the pages around the order do not say the activation method is confirmed after payment", () => {
+  for (const file of ["components/navbar.tsx", "components/footer.tsx", "components/trust-badges-row.tsx", "pages/cart.tsx", "pages/checkout.tsx", "pages/home.tsx", "pages/products.tsx", "pages/product-detail.tsx"]) {
+    const source = readFileSync(resolve(process.cwd(), "src", file), "utf8");
+    expect(source, file).not.toMatch(/confirmed after payment(?! based)|activation method after payment|after payment verification, AIPT/i);
+  }
 });
