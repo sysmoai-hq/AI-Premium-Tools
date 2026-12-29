@@ -12,6 +12,8 @@ import { useCreateCustomer, useCreateOrder } from "@workspace/api-client-react";
 import type { CartItem } from "@/hooks/use-cart";
 import { BKASH_NUMBER, NAGAD_NUMBER, BANK_INFO } from "@/config/contact";
 import { useSeo } from "@/hooks/use-seo";
+import { WhatsAppCheckout } from "@/components/whatsapp-checkout";
+import { onSiteOrdersOpen } from "@/lib/whatsapp-order";
 
 interface CheckoutProps {
   items: CartItem[];
@@ -133,6 +135,8 @@ export default function Checkout({ items, total, onClearCart }: CheckoutProps) {
       </div>
     );
   }
+
+  if (!onSiteOrdersOpen()) return <WhatsAppCheckout items={items} total={total} />;
 
   function updateForm(field: string, value: string) {
     setForm(prev => ({ ...prev, [field]: value }));
