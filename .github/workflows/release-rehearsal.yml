@@ -81,8 +81,10 @@ jobs:
         run: |
           git config user.name rehearsal; git config user.email rehearsal@example.invalid
           m=$(git log --merges --format=%H --grep "Merge branch '$DRAFT'" -1)
-          git revert --no-edit -m 1 "$m"
-          git diff --stat HEAD~1 HEAD
+          before=$(git rev-parse HEAD)
+          # The first draft went in as a fast-forward, so it has no merge commit: undo its own commits instead.
+          if [ -n "$m" ]; then git revert --no-edit -m 1 "$m"; else git revert --no-edit "origin/main..origin/$DRAFT"; fi
+          git diff --stat "$before" HEAD
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm --filter @workspace/aipt-store run test
