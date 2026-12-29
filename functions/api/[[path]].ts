@@ -3,7 +3,9 @@
 // the contract) since that server only runs in local dev against Postgres.
 // Local dev and production intentionally use different databases; keep
 // route behavior in sync by hand when either changes.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { isAdminRequest as isAdmin, mintAdminToken, requireAdmin, safeEqual } from "../lib/admin-auth";
+import { clearLoginAttempts, countLoginAttempt, loginAttemptKey } from "../lib/admin-login-limit";
+import { isOrderTokenValid, mintOrderToken } from "../lib/order-token";
 
 interface Env {
   DB: D1Database;
@@ -20,37 +22,6 @@ function json(data: unknown, status = 200): Response {
 
 function errorJson(message: string, status: number): Response {
   return json({ error: message }, status);
-}
-
-// ─── Admin auth (mirrors artifacts/api-server/src/middlewares/admin-auth.ts) ───
-
-function mintAdminToken(env: Env): string {
-  if (!env.SESSION_SECRET) throw new Error("SESSION_SECRET is not configured");
-  return createHmac("sha256", env.SESSION_SECRET).update("aipt:admin:v1").digest("hex");
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const ab = Buffer.from(a);
-  const bb = Buffer.from(b);
-  if (ab.length !== bb.length) return false;
-  try {
-    return timingSafeEqual(ab, bb);
-  } catch {
-    return false;
-  }
-}
-
-function isAdmin(request: Request, env: Env): boolean {
-  if (!env.SESSION_SECRET) return false;
-  const header = request.headers.get("authorization");
-  const match = header ? /^Bearer\s+(.+)$/i.exec(header.trim()) : null;
-  const token = match ? match[1].trim() : null;
-  return !!token && safeEqual(token, mintAdminToken(env));
-}
-
-function requireAdmin(request: Request, env: Env): Response | null {
-  if (!isAdmin(request, env)) return errorJson("Unauthorized", 401);
-  return null;
 }
 
 // ─── Row transforms ─────────────────────────────────────────────────────────
@@ -120,8 +91,11 @@ function parseCustomerInput(b: Record<string, unknown> | null): CustomerInput | 
  * id needed to place the order. A phone number is not proof of identity, so a stored
  * record is never read back here, and a known and a new number get the same answer.
  */
-function customerReceipt(id: number, input: CustomerInput) {
-  return { id, ...input, order_count: 0, total_spent_bdt: 0, created_at: new Date().toISOString() };
+function customerReceipt(id: number, input: CustomerInput, secret: string) {
+  return {
+    id, ...input, order_count: 0, total_spent_bdt: 0, created_at: new Date().toISOString(),
+    order_token: mintOrderToken(secret, id),
+  };
 }
 
 function toReview(r: Record<string, unknown>) {
@@ -357,15 +331,17 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
     // customers
     if (path === "/customers" && method === "POST") {
+      const secret = env.SESSION_SECRET?.trim();
+      if (!secret) return errorJson("Ordering is not configured", 503);
       const input = parseCustomerInput(await request.json<Record<string, unknown>>().catch(() => null));
       if (typeof input === "string") return errorJson(input, 400);
       const existing = await db.prepare(`SELECT id FROM customers WHERE phone = ?`).bind(input.phone).first<{ id: number }>();
-      if (existing) return json(customerReceipt(existing.id, input), 201);
+      if (existing) return json(customerReceipt(existing.id, input, secret), 201);
       const result = await db
         .prepare(`INSERT INTO customers (name, phone, email, university) VALUES (?, ?, ?, ?)`)
         .bind(input.name, input.phone, input.email ?? null, input.university ?? null)
         .run();
-      return json(customerReceipt(Number(result.meta.last_row_id), input), 201);
+      return json(customerReceipt(Number(result.meta.last_row_id), input, secret), 201);
     }
 
     if (path === "/customers" && method === "GET") {
@@ -397,7 +373,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
     // orders
     if (path === "/orders" && method === "POST") {
-      const b = await request.json<{ customer_id: number; payment_method: string; payment_ref?: string; notes?: string; items: { product_id: number; quantity: number }[] }>();
+      const b = await request.json<{ customer_id: number; order_token?: string; payment_method: string; payment_ref?: string; notes?: string; items: { product_id: number; quantity: number }[] }>();
+      if (!isAdmin(request, env) && !isOrderTokenValid(env.SESSION_SECRET?.trim(), b.customer_id, b.order_token)) {
+        return errorJson("Please fill in your details again before ordering", 403);
+      }
       if (!b.items || b.items.length === 0) return errorJson("Order must contain at least one item", 400);
 
       let total = 0;
@@ -487,8 +466,16 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     // admin login
     if (path === "/admin/login" && method === "POST") {
       if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return errorJson("Admin authentication unavailable", 503);
-      const b = await request.json<{ password?: string }>();
-      if (b.password !== env.ADMIN_PASSWORD) return errorJson("Invalid password", 401);
+      const key = loginAttemptKey(request, env.SESSION_SECRET);
+      const waitSeconds = await countLoginAttempt(db, key);
+      if (waitSeconds > 0) {
+        const refused = errorJson("Too many login attempts. Please try again later.", 429);
+        refused.headers.set("retry-after", String(waitSeconds));
+        return refused;
+      }
+      const b = await request.json<{ password?: unknown }>().catch(() => null);
+      if (typeof b?.password !== "string" || !safeEqual(b.password, env.ADMIN_PASSWORD)) return errorJson("Invalid password", 401);
+      await clearLoginAttempts(db, key);
       return json({ token: mintAdminToken(env) });
     }
 

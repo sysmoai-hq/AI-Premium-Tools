@@ -124,6 +124,8 @@ export type CreateOrderBodyItemsItem = {
 
 export interface CreateOrderBody {
   customer_id: number;
+  /** The `order_token` returned with the customer. Required unless an admin places the order. */
+  order_token?: string;
   payment_method: CreateOrderBodyPaymentMethod;
   payment_ref?: string;
   notes?: string;
@@ -152,6 +154,8 @@ export interface Customer {
   university?: string;
   order_count?: number;
   total_spent_bdt?: number;
+  /** Returned only when a customer is created: proof needed to place an order for this customer. */
+  order_token?: string;
   created_at: string;
 }
 

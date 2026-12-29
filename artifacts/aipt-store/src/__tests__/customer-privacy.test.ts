@@ -4,6 +4,7 @@
 import { test, expect } from "vitest";
 import { onRequest as api } from "../../../../functions/api/[[path]]";
 import { onRequest as middleware } from "../../../../functions/_middleware";
+import { mintOrderToken } from "../../../../functions/lib/order-token";
 
 const STORED = {
   id: 41,
@@ -72,8 +73,8 @@ test("a phone alone, an empty body or a bad phone is refused", async () => {
   }
 });
 
-test("placing an order with someone else's customer id does not reveal who they are", async () => {
-  const body = { customer_id: 41, payment_method: "bkash", items: [{ product_id: 1, quantity: 1 }] };
+test("a placed order never repeats the stored name or phone", async () => {
+  const body = { customer_id: 41, order_token: mintOrderToken("test-secret", 41), payment_method: "bkash", items: [{ product_id: 1, quantity: 1 }] };
   const governed = await call(middleware, `${SITE}/api/orders`, fakeEnv({ COMMERCE_ENABLED: "true" }).env, post(body));
   const legacy = await call(api, `${SITE}/api/orders`, fakeEnv().env, post(body));
   for (const r of [governed, legacy]) {

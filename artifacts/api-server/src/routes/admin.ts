@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { AdminLoginBody } from "@workspace/api-zod";
-import { getAdminPassword, mintAdminToken } from "../middlewares/admin-auth";
+import { getAdminPassword, mintAdminToken, safeEqual } from "../middlewares/admin-auth";
 
 const router = Router();
 
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 10;
+const MAX_ATTEMPTS = 5;
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
 function checkRateLimit(ip: string): { ok: true } | { ok: false; retryAfterSec: number } {
@@ -39,7 +39,7 @@ router.post("/admin/login", (req, res) => {
     res.status(400).json({ error: parsed.error });
     return;
   }
-  if (parsed.data.password !== getAdminPassword()) {
+  if (!safeEqual(parsed.data.password, getAdminPassword())) {
     res.status(401).json({ error: "Invalid password" });
     return;
   }
