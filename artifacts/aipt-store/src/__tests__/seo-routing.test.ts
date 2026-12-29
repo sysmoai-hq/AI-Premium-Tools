@@ -254,7 +254,7 @@ test("static page fallback: one H1, the meta description and plain links to the 
 });
 
 test("every indexable static page has a fallback with no banned claims and stays small", async () => {
-  for (const path of ["/", "/products", "/faq", "/about", "/contact", "/shipping-policy", "/refund-policy", "/privacy-policy", "/terms", "/track-order"]) {
+  for (const path of ["/", "/products", "/claude-price-bangladesh", "/faq", "/about", "/contact", "/shipping-policy", "/refund-policy", "/privacy-policy", "/terms", "/track-order"]) {
     const { root } = await render(path);
     expect(root, path).toMatch(/<h1>[^<]+<\/h1>/);
     expect(root!, path).not.toMatch(BANNED_CLAIMS);
@@ -291,6 +291,36 @@ test("/products fallback links every sellable product with its approved price an
   expect(root!.match(/<li>/g)?.length).toBe(2);
   for (const id of [1, 2, 3, 4]) expect(root!.includes(`href="/products/${id}"`), `product ${id}`).toBe(false);
   expect(root).not.toContain("Shared");
+});
+
+test("Claude price page: indexable, in the sitemap, lists only sellable Claude plans with their price", async () => {
+  const rows: Row[] = [
+    ...ROWS,
+    { id: 11, name: "Claude Pro Personal", price_bdt: 3390, is_active: 1, commercial_state: "CUSTOMER_OWNED", category_id: 1, sort_order: 0 },
+    { id: 12, name: "Claude Max 5x Personal", price_bdt: 1, is_active: 1, commercial_state: "CUSTOMER_OWNED", category_id: 1, sort_order: 1 }, // wrong price
+  ];
+  const { r, root } = await render("/claude-price-bangladesh", mockDb(false, rows));
+  expect(r.status).toBe(200);
+  expect(r.headers.get("x-robots-tag")).toBe(null);
+  expect(root).toContain("<h1>Claude Price in Bangladesh</h1>");
+  expect(root).toContain('<li><a href="/products/claude-pro">Claude Pro Personal: ৳3390</a></li>');
+  expect(root!.match(/<li>/g)?.length).toBe(1);
+
+  const xml = await (await handlePageRequest(req("/sitemap.xml"), mockDb(), nextShell)).text();
+  expect(xml).toContain("https://aipremium.tools/claude-price-bangladesh<");
+});
+
+test("Claude price page is served without prices when D1 is down, and its copy matches the app", async () => {
+  const orig = console.error; console.error = () => {};
+  try {
+    const { r, root } = await render("/claude-price-bangladesh", mockDb(true));
+    expect(r.status).toBe(200);
+    expect(root).not.toContain("<li>");
+  } finally { console.error = orig; }
+  const page = readFileSync(new URL("../pages/claude-price.tsx", import.meta.url), "utf8");
+  const { w } = await render("/claude-price-bangladesh");
+  expect(page).toContain(`"${w!.inner.title}"`);
+  expect(page).toContain(`"${w!.attrs['meta[name="description"]'].content}"`);
 });
 
 test("/products list costs one D1 query (slug owners come from the same rows)", async () => {
