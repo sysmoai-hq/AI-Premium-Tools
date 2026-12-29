@@ -160,6 +160,56 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
     source: { label: "Runway's pricing page", url: "https://runway.com/pricing" },
     checkedOn: "30 December 2026",
   },
+  {
+    path: "/google-ai-price-bangladesh",
+    heading: "Google AI Pro and Ultra Price in Bangladesh",
+    title: "Google AI Pro, Ultra & Plus Price in Bangladesh | AIPT",
+    description:
+      "Current AIPT prices in BDT for Google AI Plus, Pro and Ultra (Gemini), what each plan gives, and how to pay from Bangladesh with bKash or Nagad.",
+    bnHeading: "বাংলাদেশে Google AI Pro আর Ultra-এর দাম",
+    bnIntro:
+      "আগের Gemini Advanced-এর কাজ এখন Google AI Pro প্ল্যানে হয়। সাধারণ কাজে Plus, নিয়মিত কাজ আর বেশি স্টোরেজে Pro, আর প্রতিদিন ভিডিও বা ভারী কাজে Ultra নিন। প্ল্যান চালু হয় আপনার নিজের Google অ্যাকাউন্টে।",
+    plans: [
+      {
+        slug: "google-ai-plus",
+        en: "2x the Gemini usage of the free plan, 200 Flow credits a month for video and 400 GB of storage.",
+        bn: "Free প্ল্যানের ২ গুণ Gemini ব্যবহার, ভিডিওর জন্য মাসে ২০০ Flow ক্রেডিট আর ৪০০ GB স্টোরেজ।",
+      },
+      {
+        slug: "google-ai-pro",
+        en: "4x the usage of the free plan, 1,000 Flow credits a month and 5 TB of storage. For study, office work and regular creators.",
+        bn: "Free প্ল্যানের ৪ গুণ ব্যবহার, মাসে ১,০০০ Flow ক্রেডিট আর ৫ TB স্টোরেজ। পড়াশোনা, অফিস আর নিয়মিত কনটেন্টের জন্য।",
+      },
+      {
+        slug: "google-ai-ultra-5x",
+        en: "5x the usage of Pro, 10,000 Flow credits a month and at least 20 TB of storage. For daily video and heavy work.",
+        bn: "Pro-এর ৫ গুণ ব্যবহার, মাসে ১০,০০০ Flow ক্রেডিট আর কমপক্ষে ২০ TB স্টোরেজ। প্রতিদিন ভিডিও আর ভারী কাজের জন্য।",
+      },
+      {
+        slug: "google-ai-ultra-20x",
+        en: "20x the usage of Pro and 25,000 Flow credits a month. For studios and teams that produce video every day.",
+        bn: "Pro-এর ২০ গুণ ব্যবহার আর মাসে ২৫,০০০ Flow ক্রেডিট। যে স্টুডিও প্রতিদিন ভিডিও বানায়।",
+      },
+    ],
+    questions: [
+      HOW_TO_PAY,
+      {
+        q: "Can I buy Google AI directly from Google in Bangladesh?",
+        a: "Yes. Google sells these plans in Bangladesh itself, and with a card that works for online payment you can buy there. AIPT is for people who want to pay by bKash, Nagad or bank and get help choosing and activating the plan.",
+      },
+      {
+        q: "Is Google AI Pro the same as Gemini Advanced?",
+        a: "Google AI Pro is the plan that replaced Gemini Advanced. It includes higher Gemini limits, video credits in Flow and Google One storage.",
+      },
+      {
+        q: "Google AI Pro কি আমার নিজের Gmail-এ চালু হবে?",
+        a: "হ্যাঁ, আপনার নিজের Google অ্যাকাউন্টে চালু হবে। AIPT আপনার পাসওয়ার্ড চায় না। টাকা দেওয়ার আগে WhatsApp-এ দাম আর চালু করার নিয়ম জেনে নিন।",
+        lang: "bn",
+      },
+    ],
+    source: { label: "Google's plan page for Bangladesh", url: "https://gemini.google/bd/subscriptions/" },
+    checkedOn: "30 December 2026",
+  },
 ];
 
 export const PRICE_GUIDE_BY_PATH: ReadonlyMap<string, PriceGuide> = new Map(PRICE_GUIDES.map((guide) => [guide.path, guide]));
