@@ -59,6 +59,7 @@
 - DeepL: Individual
 - Frase: Starter, Professional, Scale
 - Genspark: Plus, Pro
+- Google AI Plus
 - Google AI Ultra: 5x, 20x
 - HyperWrite: Premium, Ultra
 - Jasper: Creator, Pro
