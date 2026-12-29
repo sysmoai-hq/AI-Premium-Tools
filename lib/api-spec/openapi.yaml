@@ -658,6 +658,9 @@ components:
       properties:
         customer_id:
           type: integer
+        order_token:
+          type: string
+          description: The `order_token` returned with the customer. Required unless an admin places the order.
         payment_method:
           type: string
           enum: [bkash, nagad, bank_transfer]
@@ -706,6 +709,9 @@ components:
           type: integer
         total_spent_bdt:
           type: number
+        order_token:
+          type: string
+          description: "Returned only when a customer is created: proof needed to place an order for this customer."
         created_at:
           type: string
 

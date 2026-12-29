@@ -1,7 +1,9 @@
+import { isAdminRequest } from "../lib/admin-auth";
 import { AIPT_CATALOG_ADDITIONS_2026_12_14, AIPT_COMMERCIAL_REVISION } from "../lib/commercial-policy";
 
 interface Env {
   DB: D1Database;
+  SESSION_SECRET?: string;
 }
 
 type CommercialRule = {
@@ -81,10 +83,6 @@ function responseJson(data: unknown, status = 200, base?: Response): Response {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
-function isPublic(request: Request): boolean {
-  return !request.headers.get("authorization");
-}
-
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -130,7 +128,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   const downstream = await context.next();
-  if (!isPublic(request) || request.method !== "GET" || !downstream.ok) return downstream;
+  if (isAdminRequest(request, env) || request.method !== "GET" || !downstream.ok) return downstream;
 
   // Public catalog list: expose only approved, active direct-sale plans and
   // project their approved BDT price. Raw D1 remains available to admins.

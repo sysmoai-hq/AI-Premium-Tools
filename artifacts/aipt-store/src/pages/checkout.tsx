@@ -191,6 +191,7 @@ export default function Checkout({ items, total, onClearCart }: CheckoutProps) {
       const order = await createOrder.mutateAsync({
         data: {
           customer_id: customer.id,
+          order_token: customer.order_token,
           payment_method: paymentMethod,
           payment_ref: paymentRef.trim(),
           notes: form.notes.trim() || undefined,

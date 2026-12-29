@@ -3,8 +3,11 @@ import {
   findCommercialRule,
   isCommerciallyValidProduct,
 } from "./lib/commercial-policy";
+import { isAdminRequest } from "./lib/admin-auth";
+import { isOrderTokenValid } from "./lib/order-token";
 import { productSeo } from "./lib/product-seo";
 import { loadSlugOwners, ownedSlug } from "./lib/product-slugs";
+import { pagesAliasResponse } from "./lib/pages-alias";
 import { handlePageRequest } from "./lib/seo-routing";
 
 interface Env {
@@ -195,6 +198,7 @@ async function loadOrder(env: Env, id: number) {
 async function governedOrderCreate(context: EventContext<Env, string, unknown>): Promise<Response> {
   type OrderBody = {
     customer_id?: number;
+    order_token?: string;
     payment_method?: string;
     payment_ref?: string;
     notes?: string;
@@ -210,6 +214,9 @@ async function governedOrderCreate(context: EventContext<Env, string, unknown>):
 
   if (!Number.isInteger(body.customer_id) || Number(body.customer_id) < 1) {
     return jsonError("Invalid customer_id", 400);
+  }
+  if (!isOrderTokenValid(context.env.SESSION_SECRET?.trim(), body.customer_id, body.order_token)) {
+    return jsonError("Please fill in your details again before ordering", 403, "ORDER_TOKEN_REQUIRED");
   }
   if (!body.items?.length || body.items.length > 20) {
     return jsonError("Order must contain 1–20 items", 400);
@@ -292,11 +299,17 @@ async function governedOrderCreate(context: EventContext<Env, string, unknown>):
     throw error;
   }
 
+  // customer_id comes from the caller, so the stored name and phone behind it are never returned.
   const order = await loadOrder(context.env, inserted.id);
-  return json(order, 201);
+  if (!order) return jsonError("Order could not be loaded", 500);
+  const { customer_name: _name, customer_phone: _phone, ...receipt } = order;
+  return json(receipt, 201);
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
+  const aliasResponse = pagesAliasResponse(context.request);
+  if (aliasResponse) return aliasResponse;
+
   const url = new URL(context.request.url);
   const isApi = url.pathname === "/api" || url.pathname.startsWith("/api/");
   if (!isApi) return handlePageRequest(context.request, context.env.DB, () => context.next());
@@ -311,10 +324,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return jsonError("Admin authentication unavailable", 503);
   }
 
+  // An Authorization header proves nothing by itself: a made-up or expired token is treated as a
+  // normal visitor, so it can reach neither the unfiltered catalog nor the older order handler.
+  const isAdmin = isAdminRequest(context.request, context.env);
+
   // Public catalog reads are served through the approved policy projection,
   // not directly from raw D1 state. Authenticated admin reads still reach the
   // underlying API so operators can inspect HOLD/PROHIBITED rows.
-  if (!hasAuthorization && context.request.method === "GET" && isPublicProductPath(url.pathname)) {
+  if (!isAdmin && context.request.method === "GET" && isPublicProductPath(url.pathname)) {
     if (url.pathname === "/api/products") return governedProductList(context.env, url);
     return governedProductDetail(context.env, url.pathname);
   }
@@ -329,7 +346,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // Orders are created here so the approved policy is re-checked in the same
   // request that writes order_items. D1 price drift cannot silently become a
   // customer order.
-  if (!hasAuthorization && context.request.method === "POST" && url.pathname === "/api/orders") {
+  if (!isAdmin && context.request.method === "POST" && url.pathname === "/api/orders") {
     return governedOrderCreate(context);
   }
 

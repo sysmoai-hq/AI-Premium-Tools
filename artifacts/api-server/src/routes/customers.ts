@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { customersTable, ordersTable } from "@workspace/db";
 import { CreateCustomerBody, GetCustomerParams } from "@workspace/api-zod";
 import { eq, sql } from "drizzle-orm";
-import { requireAdmin } from "../middlewares/admin-auth";
+import { mintOrderToken, requireAdmin } from "../middlewares/admin-auth";
 import { upsertCustomer, syncInBackground } from "../services/notion-sync";
 
 const router = Router();
@@ -34,7 +34,8 @@ router.post("/customers", async (req, res) => {
   // Upsert by phone number
   const existing = await db.select().from(customersTable).where(eq(customersTable.phone, parsed.data.phone)).limit(1);
   if (existing.length > 0) {
-    res.status(201).json({ ...existing[0], order_count: 0, total_spent_bdt: 0, created_at: existing[0].createdAt.toISOString() });
+    // A phone number is not proof of identity: repeat only what the caller typed, never the stored record.
+    res.status(201).json({ id: existing[0].id, ...parsed.data, order_count: 0, total_spent_bdt: 0, created_at: new Date().toISOString(), order_token: mintOrderToken(existing[0].id) });
     return;
   }
 
@@ -55,7 +56,7 @@ router.post("/customers", async (req, res) => {
     totalRevenue: 0,
   }));
 
-  res.status(201).json({ ...customer, order_count: 0, total_spent_bdt: 0, created_at: customer.createdAt.toISOString() });
+  res.status(201).json({ ...customer, order_count: 0, total_spent_bdt: 0, created_at: customer.createdAt.toISOString(), order_token: mintOrderToken(customer.id) });
 });
 
 router.get("/customers/:id", requireAdmin, async (req, res) => {
