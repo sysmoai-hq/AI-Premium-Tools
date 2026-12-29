@@ -45,6 +45,7 @@ jobs:
           pnpm exec wrangler d1 execute aipt-db --local --file rehearsal/seed.sql
           pnpm exec wrangler d1 execute aipt-db --local --file ops/2026-12-30-google-ai-prices.sql
           cp -r .wrangler/state /tmp/state-open
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core # Bangla letters for the screens
       - name: Rehearse on phone and desktop size
         run: |
           pnpm exec wrangler pages dev --ip 127.0.0.1 --port 8788 --inspector-port 9301 > /tmp/dev-hold.log 2>&1 &
