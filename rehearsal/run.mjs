@@ -44,7 +44,7 @@ const cdp = (method, params = {}) => new Promise((ok, no) => { waiting.set(++id,
 const js = async (expression) => { const r = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "evaluate failed"); return r.result.value; };
 const until = async (expression, what) => { for (let i = 0; i < 80; i++) { if (await js(`!!(${expression})`).catch(() => false)) return true; await sleep(250); } check(`waited for ${what}`, false, await js("location.pathname + ' ' + document.body.innerText.slice(0,200)")); return false; };
 const go = async (path) => { await cdp("Page.navigate", { url: BASE + path }); await sleep(400); };
-const shot = async (name) => fs.writeFileSync(`${OUT}/${name}.png`, Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64"));
+const shot = async (name) => { const { data } = await cdp("Page.captureScreenshot", { format: "jpeg", quality: 55 }); fs.writeFileSync(`${OUT}/${name}.jpg`, Buffer.from(data, "base64")); console.log(`SHOT ${name} ${data}`); };
 const tid = (t) => `document.querySelector('[data-testid="${t}"]')`;
 // A real mouse press at the button's centre, so a covered or off-screen button fails the test.
 const press = async (el, what) => {
