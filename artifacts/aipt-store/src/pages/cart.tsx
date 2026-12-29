@@ -51,7 +51,7 @@ export default function Cart({ items, total, onRemove, onUpdateQuantity }: CartP
         {suggestions.length > 0 && (
           <div className="mt-16 text-left">
             <h3 className="font-bold text-xl mb-5 text-center flex items-center justify-center gap-2" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <Sparkles className="h-5 w-5 text-primary" /> Customer favourites
+              <Sparkles className="h-5 w-5 text-primary" /> Featured plans
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {suggestions.map(p => {
@@ -273,7 +273,7 @@ export default function Cart({ items, total, onRemove, onUpdateQuantity }: CartP
                 <span>Total</span>
                 <span className="text-primary" data-testid="text-cart-total">৳{total.toLocaleString()}</span>
               </div>
-              <p className="text-xs text-muted-foreground mb-6">Activation method confirmed after payment verification</p>
+              <p className="text-xs text-muted-foreground mb-6">Activation method confirmed on WhatsApp</p>
 
               <Link href="/checkout">
                 <Button className="w-full h-12 font-bold rounded-lg shadow-md" data-testid="btn-checkout">

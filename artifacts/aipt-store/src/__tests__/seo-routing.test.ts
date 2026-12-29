@@ -284,10 +284,10 @@ test("product page fallback: approved name as H1, approved BDT price, breadcrumb
   expect(root!).not.toMatch(BANNED_CLAIMS);
 });
 
-test("/products fallback links every sellable product and nothing else", async () => {
+test("/products fallback links every sellable product with its approved price and nothing else", async () => {
   const { root } = await render("/products");
-  expect(root).toContain('<li><a href="/products/chatgpt-plus">ChatGPT Plus — Personal</a></li>');
-  expect(root).toContain('<li><a href="/products/5">ChatGPT Plus Annual — Personal</a></li>');
+  expect(root).toContain('<li><a href="/products/chatgpt-plus">ChatGPT Plus — Personal</a> ৳3390</li>');
+  expect(root).toContain('<li><a href="/products/5">ChatGPT Plus Annual — Personal</a> ৳3390</li>');
   expect(root!.match(/<li>/g)?.length).toBe(2);
   for (const id of [1, 2, 3, 4]) expect(root!.includes(`href="/products/${id}"`), `product ${id}`).toBe(false);
   expect(root).not.toContain("Shared");

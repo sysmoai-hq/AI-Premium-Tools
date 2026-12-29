@@ -2,7 +2,7 @@ import { ShieldCheck, Zap, RefreshCw, Lock } from "lucide-react";
 
 const BADGES = [
   { Icon: ShieldCheck, title: "Support included", subtitle: "Issue review via WhatsApp" },
-  { Icon: Zap, title: "Activation support", subtitle: "Method confirmed after payment" },
+  { Icon: Zap, title: "Activation support", subtitle: "Method confirmed on WhatsApp" },
   { Icon: RefreshCw, title: "Order-linked support", subtitle: "Based on order and provider status" },
   { Icon: Lock, title: "Safe payments", subtitle: "bKash · Nagad · Bank" },
 ];

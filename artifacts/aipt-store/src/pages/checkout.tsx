@@ -12,6 +12,8 @@ import { useCreateCustomer, useCreateOrder } from "@workspace/api-client-react";
 import type { CartItem } from "@/hooks/use-cart";
 import { BKASH_NUMBER, NAGAD_NUMBER, BANK_INFO } from "@/config/contact";
 import { useSeo } from "@/hooks/use-seo";
+import { WhatsAppCheckout } from "@/components/whatsapp-checkout";
+import { onSiteOrdersOpen } from "@/lib/whatsapp-order";
 
 interface CheckoutProps {
   items: CartItem[];
@@ -96,7 +98,7 @@ export default function Checkout({ items, total, onClearCart }: CheckoutProps) {
               Nothing to check out yet
             </h2>
             <p className="text-muted-foreground text-base max-w-md mx-auto mb-8 leading-relaxed">
-              Your cart is empty. Browse our premium AI subscriptions — pay in BDT and AIPT confirms the supported activation method after payment verification.
+              Your cart is empty. Browse our premium AI subscriptions — AIPT confirms the supported activation method on WhatsApp, then you pay in BDT.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/products">
@@ -133,6 +135,8 @@ export default function Checkout({ items, total, onClearCart }: CheckoutProps) {
       </div>
     );
   }
+
+  if (!onSiteOrdersOpen()) return <WhatsAppCheckout items={items} total={total} />;
 
   function updateForm(field: string, value: string) {
     setForm(prev => ({ ...prev, [field]: value }));
