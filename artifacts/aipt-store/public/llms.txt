@@ -59,6 +59,7 @@
 - DeepL: Individual
 - Frase: Starter, Professional, Scale
 - Genspark: Plus, Pro
+- Google AI Plus
 - Google AI Ultra: 5x, 20x
 - HyperWrite: Premium, Ultra
 - Jasper: Creator, Pro
@@ -207,6 +208,10 @@
 ## Links
 
 - Catalog: https://aipremium.tools/products
+- Midjourney price in Bangladesh: https://aipremium.tools/midjourney-price-bangladesh
+- ChatGPT price in Bangladesh: https://aipremium.tools/chatgpt-price-bangladesh
+- Runway price in Bangladesh: https://aipremium.tools/runway-price-bangladesh
+- Google AI price in Bangladesh: https://aipremium.tools/google-ai-price-bangladesh
 - FAQ: https://aipremium.tools/faq
 - Terms: https://aipremium.tools/terms
 - Contact: WhatsApp link on every page

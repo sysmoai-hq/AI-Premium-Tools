@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { WHATSAPP_URL, WHATSAPP_HOURS } from "@/config/contact";
 import { useListCategories } from "@workspace/api-client-react";
+import { PRICE_GUIDES } from "../../../../functions/lib/price-guides";
 
 const TRUST_BADGES = [
   { icon: ShieldCheck, title: "Support Included", subtitle: "Issue review via WhatsApp" },
@@ -189,6 +190,13 @@ export default function Footer() {
                       >
                         {cat.name}
                       </span>
+                    </Link>
+                  </div>
+                ))}
+                {PRICE_GUIDES.map(guide => (
+                  <div key={guide.path}>
+                    <Link href={guide.path}>
+                      <span className="text-muted-foreground hover:text-foreground cursor-pointer transition-colors">{guide.heading}</span>
                     </Link>
                   </div>
                 ))}
