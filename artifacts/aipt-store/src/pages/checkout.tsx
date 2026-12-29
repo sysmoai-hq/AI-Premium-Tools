@@ -98,7 +98,7 @@ export default function Checkout({ items, total, onClearCart }: CheckoutProps) {
               Nothing to check out yet
             </h2>
             <p className="text-muted-foreground text-base max-w-md mx-auto mb-8 leading-relaxed">
-              Your cart is empty. Browse our premium AI subscriptions — pay in BDT and AIPT confirms the supported activation method after payment verification.
+              Your cart is empty. Browse our premium AI subscriptions — AIPT confirms the supported activation method on WhatsApp, then you pay in BDT.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/products">

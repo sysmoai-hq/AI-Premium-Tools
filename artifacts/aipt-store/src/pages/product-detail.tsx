@@ -61,7 +61,7 @@ interface ProductDetailProps {
 
 const TRUST_BADGES = [
   { Icon: ShieldCheck, title: "30-Day Warranty", desc: "Replaced if it fails" },
-  { Icon: Clock, title: "1-Hour Activation", desc: "After payment" },
+  { Icon: Clock, title: "Activation Support", desc: "Confirmed on WhatsApp" },
   { Icon: RefreshCw, title: "Issue Resolution", desc: "Under the Refund & Replacement Policy" },
   { Icon: Lock, title: "Secure Payment", desc: "bKash · Nagad · Bank" },
 ];
@@ -70,7 +70,7 @@ function getFaqItems(productName: string) {
   return [
     {
       q: `How will I receive my ${productName} access?`,
-      a: `After we confirm your payment, we send your login credentials directly via WhatsApp. Activation usually completes within 1 hour during 10am–11pm daily.`,
+      a: `Send your order on WhatsApp. AIPT confirms the price and the supported activation method for ${productName} first, then tells you how to pay. Support runs 10am–11pm daily.`,
     },
     {
       q: "Which payment methods do you accept?",
@@ -625,7 +625,7 @@ export default function ProductDetail({ onAddToCart }: ProductDetailProps) {
                 {/* Trust quick list */}
                 <div className="space-y-2.5 mb-6 rounded-lg p-4" style={{ background: "hsl(var(--muted) / 0.4)" }}>
                   <div className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-green-500 shrink-0" /> Activation in 1 hour
+                    <Check className="h-4 w-4 text-green-500 shrink-0" /> Activation method confirmed on WhatsApp
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-green-500 shrink-0" /> Pay in BDT — bKash, Nagad, Bank

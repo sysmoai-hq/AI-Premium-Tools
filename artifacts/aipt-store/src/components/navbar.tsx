@@ -29,7 +29,7 @@ interface NavbarProps {
 
 const ANNOUNCEMENTS = [
   { icon: ShieldCheck, text: "Order-linked support on WhatsApp" },
-  { icon: Clock, text: "Activation method confirmed after payment" },
+  { icon: Clock, text: "Activation method confirmed on WhatsApp" },
   { icon: Wallet, text: "bKash · Nagad · Rocket · Bank Transfer" },
   { icon: Sparkles, text: "Selected AI subscriptions with BDT pricing" },
 ];
