@@ -1,0 +1,97 @@
+// Release rehearsal for PRs 850, 851 and 852 together. Runs only against a local server with a local database.
+// It never opens the WhatsApp link: it reads the link's address and checks the text inside it.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+const BASE = "http://127.0.0.1:8788", OPEN = "http://127.0.0.1:8789", OUT = "/tmp/rehearsal";
+fs.mkdirSync(OUT, { recursive: true });
+let failed = 0;
+const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : ` | ${detail}`}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const post = (url, body, headers = {}) => fetch(url, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", ...headers } });
+
+// --- Server side -----------------------------------------------------------
+for (const p of ["/api/customers", "/api/orders"]) {
+  const r = await post(BASE + p, { name: "Rehearsal", phone: "00000000001" });
+  const j = await r.json(); check(`hold keeps refusing ${p}`, r.status === 503 && j.code === "COMMERCE_HOLD", r.status);
+}
+const list = await (await fetch(`${BASE}/api/products`)).json();
+const raw = await (await fetch(`${BASE}/products`)).text();
+const priced = (raw.match(/<li><a href="\/products\/[^"]+">[^<]+<\/a> ৳\d+<\/li>/g) ?? []).length;
+check("raw /products lists every plan with its price", list.length > 200 && priced === list.length, `${priced} priced of ${list.length}`);
+const claudeRaw = await (await fetch(`${BASE}/claude-price-bangladesh`)).text();
+check("raw Claude page has four priced plans", (claudeRaw.match(/<li><a href="\/products\/claude-[^"]+">[^<]+: ৳\d+<\/a><\/li>/g) ?? []).length === 4);
+check("sitemap lists the Claude page", (await (await fetch(`${BASE}/sitemap.xml`)).text()).includes("/claude-price-bangladesh<"));
+const known = await post(`${OPEN}/api/customers`, { name: "Someone Else", phone: "00000000077" });
+const knownText = await known.text();
+check("known phone returns nothing stored", known.status === 201 && !/Stored Rehearsal|stored@example/.test(knownText), known.status);
+const bad = await post(`${OPEN}/api/reviews`, { product_id: 9002, customer_name: "Rehearsal", body: "A made-up review text.", rating: 9 });
+check("review rating 9 refused", bad.status === 400, bad.status);
+
+// --- Browser (Chrome that ships with the runner, driven over its own protocol) ---------
+const chrome = spawn("google-chrome", ["--headless=new", "--no-first-run", "--remote-debugging-port=9333", "--user-data-dir=/tmp/chrome-rehearsal", "about:blank"], { stdio: "ignore" });
+let target;
+for (let i = 0; i < 60 && !target; i++) { await sleep(500); target = await fetch("http://127.0.0.1:9333/json/list").then((r) => r.json()).then((l) => l.find((t) => t.type === "page")).catch(() => undefined); }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+let id = 0; const waiting = new Map(); const errors = []; const requested = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.no(new Error(m.error.message)) : w.ok(m.result); }
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  if (m.method === "Network.requestWillBeSent") requested.push(`${m.params.request.method} ${m.params.request.url}`);
+});
+const cdp = (method, params = {}) => new Promise((ok, no) => { waiting.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); });
+const js = async (expression) => { const r = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "evaluate failed"); return r.result.value; };
+const until = async (expression, what) => { for (let i = 0; i < 80; i++) { if (await js(`!!(${expression})`).catch(() => false)) return true; await sleep(250); } check(`waited for ${what}`, false, await js("location.pathname + ' ' + document.body.innerText.slice(0,200)")); return false; };
+const go = async (path) => { await cdp("Page.navigate", { url: BASE + path }); await sleep(400); };
+const shot = async (name) => fs.writeFileSync(`${OUT}/${name}.png`, Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64"));
+const tid = (t) => `document.querySelector('[data-testid="${t}"]')`;
+// A real mouse press at the button's centre, so a covered or off-screen button fails the test.
+const press = async (el, what) => {
+  await js(`${el}.scrollIntoView({block:"center"})`); await sleep(200);
+  const p = await js(`(()=>{const r=${el}.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);return {x,y,w:r.width,h:r.height,hit:!!hit&&(${el}.contains(hit)||hit.contains(${el}))}})()`);
+  check(`${what} can be pressed`, p.hit && p.w > 0, `${Math.round(p.w)}x${Math.round(p.h)}`);
+  for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });
+};
+const fits = async (what) => check(`${what} fits the screen width`, await js("document.documentElement.scrollWidth <= window.innerWidth + 1"), await js("document.documentElement.scrollWidth + ' in ' + window.innerWidth"));
+for (const d of ["Page", "Runtime", "Network"]) await cdp(`${d}.enable`);
+
+for (const s of [{ name: "phone", width: 390, height: 844, mobile: true, buy: "mobile-btn-buy" }, { name: "desktop", width: 1366, height: 900, mobile: false, buy: "btn-buy-now" }]) {
+  console.log(`--- ${s.name}`);
+  await cdp("Emulation.setDeviceMetricsOverride", { width: s.width, height: s.height, deviceScaleFactor: 1, mobile: s.mobile });
+  await go("/"); await js("localStorage.clear()");
+  await go("/products/chatgpt-go");
+  if (!(await until(tid(s.buy), "the product page"))) continue;
+  check("product price", (await js(`${tid("text-price")}.textContent`)).trim() === "৳1,299");
+  await fits("product page"); await shot(`${s.name}-1-product`);
+  await press(tid(s.buy), "Buy Now");
+  if (!(await until(tid("btn-whatsapp-order"), "the WhatsApp order page"))) continue;
+  check("Buy Now lands on /checkout", (await js("location.pathname")) === "/checkout");
+  check("no payment form and no payment number", await js(`!${tid("input-payment-ref")} && !${tid("btn-place-order")} && !/01970679938/.test(document.querySelector('main, #root').innerText.split('Contact')[0])`));
+  check("asks not to pay first", await js("/don't send money before we reply/i.test(document.body.innerText)"));
+  const href = new URL(await js(`${tid("btn-whatsapp-order")}.href`));
+  const text = href.searchParams.get("text"); const ref = await js(`${tid("text-order-ref")}.textContent`);
+  check("link goes to the shop's WhatsApp", href.origin + href.pathname === "https://wa.me/8801970679938", href.origin + href.pathname);
+  check("message holds plan, price and reference", text.includes("ChatGPT Go Personal x1: ৳1,299") && text.includes("Total: ৳1,299") && text.includes(ref), JSON.stringify(text));
+  check("link opens in a new tab", (await js(`${tid("btn-whatsapp-order")}.target`)) === "_blank");
+  await js("window.scrollTo(0,0)"); await sleep(5500); await fits("order page"); await shot(`${s.name}-2-order`);
+  // second plan, then the cart
+  await go("/products/claude-pro"); await until(tid(s.mobile ? "mobile-btn-add" : "btn-add-to-cart"), "Claude Pro page");
+  await press(tid(s.mobile ? "mobile-btn-add" : "btn-add-to-cart"), "Add to Cart"); await sleep(500);
+  await go("/cart"); await until(tid("btn-checkout"), "the cart"); await fits("cart"); await shot(`${s.name}-3-cart`);
+  await press(tid("btn-checkout"), "Checkout"); await until(tid("btn-whatsapp-order"), "the order page for two plans");
+  const two = new URL(await js(`${tid("btn-whatsapp-order")}.href`)).searchParams.get("text");
+  check("two plans and the right total", two.includes("ChatGPT Go Personal x1") && two.includes("Claude Pro Personal x1: ৳3,390") && two.includes("Total: ৳4,689"), JSON.stringify(two));
+  await go("/claude-price-bangladesh"); await until(tid("claude-plan-claude-max-20x"), "the Claude price page");
+  const cards = await js(`[...document.querySelectorAll('[data-testid^="claude-plan-"]')].map(c=>c.innerText.replace(/\\n+/g,' ').slice(0,60)+' > '+decodeURIComponent(c.querySelector('a[target=_blank]').href))`);
+  check("Claude page shows four plans, each with a WhatsApp order", cards.length === 4 && cards.every((c) => c.includes("https://wa.me/8801970679938?text=Hi AIPT, I want to order Claude")), "\n   " + cards.join("\n   "));
+  await fits("Claude page"); await shot(`${s.name}-4-claude`);
+  await go("/products"); await until("document.querySelectorAll('[data-testid^=\"card-product-\"]').length > 0", "the products page"); await sleep(800); await fits("products page"); await shot(`${s.name}-5-products`);
+}
+check("no script errors in the browser", errors.length === 0, errors.join(" || "));
+const outside = [...new Set(requested.filter((r) => /wa\.me|whatsapp/i.test(r)))];
+check("nothing was sent to WhatsApp", outside.length === 0, outside.join(", "));
+check("the browser wrote nothing to the server", !requested.some((r) => r.startsWith("POST http://127.0.0.1")), requested.filter((r) => r.startsWith("POST")).join(", "));
+ws.close(); chrome.kill();
+console.log(failed ? `RESULT: ${failed} failed` : "RESULT: all passed");
+process.exit(failed ? 1 : 0);

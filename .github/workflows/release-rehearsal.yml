@@ -1,0 +1,54 @@
+name: Release rehearsal (850 + 851 + 852)
+
+# Test branch only. Builds the three drafts together and runs them on this runner: no deploy, no secrets, no live data.
+on:
+  push:
+    branches: ['test/release-850-851-852']
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: node scripts/aipt-repository-isolation-guard.mjs
+      - run: node scripts/aipt-design-freeze-guard.mjs
+        env:
+          AIPT_DIFF_BASE: origin/main
+          AIPT_DIFF_HEAD: HEAD
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm --filter @workspace/aipt-store run test
+      - run: pnpm --filter @workspace/aipt-store run build
+        env:
+          PORT: '8080'
+          BASE_PATH: '/'
+          VITE_SITE_URL: 'https://aipremium.tools'
+      - name: Prepare a local database
+        run: |
+          pnpm exec wrangler d1 migrations apply aipt-db --local
+          pnpm exec wrangler d1 execute aipt-db --local --file rehearsal/seed.sql
+          cp -r .wrangler/state /tmp/state-open
+      - name: Rehearse on phone and desktop size
+        run: |
+          pnpm exec wrangler pages dev --port 8788 > /tmp/dev-hold.log 2>&1 &
+          pnpm exec wrangler pages dev --port 8789 --persist-to /tmp/state-open --binding COMMERCE_ENABLED=true > /tmp/dev-open.log 2>&1 &
+          for p in 8788 8789; do for i in $(seq 1 90); do curl -sf -o /dev/null "http://127.0.0.1:$p/api/healthz" && break; sleep 1; done; done
+          node rehearsal/run.mjs || { tail -40 /tmp/dev-hold.log /tmp/dev-open.log; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: rehearsal-screens
+          path: /tmp/rehearsal
+          retention-days: 7
