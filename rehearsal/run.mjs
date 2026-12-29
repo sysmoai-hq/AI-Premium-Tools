@@ -21,6 +21,30 @@ check("raw /products lists every plan with its price", list.length > 200 && pric
 const claudeRaw = await (await fetch(`${BASE}/claude-price-bangladesh`)).text();
 check("raw Claude page has four priced plans", (claudeRaw.match(/<li><a href="\/products\/claude-[^"]+">[^<]+: ৳\d+<\/a><\/li>/g) ?? []).length === 4);
 check("sitemap lists the Claude page", (await (await fetch(`${BASE}/sitemap.xml`)).text()).includes("/claude-price-bangladesh<"));
+// Google AI price step
+for (const [slug, price] of [["google-ai-plus", 990], ["google-ai-ultra-5x", 10990]]) {
+  const item = list.find((p) => p.slug === slug);
+  check(`${slug} is on sale at the proposed price`, item?.price_bdt === price && raw.includes(`/products/${slug}"`), item?.price_bdt);
+}
+// Order proof and admin sign-in, on the server where ordering is switched on (local database, made-up data)
+const fake = { authorization: "Bearer made-up" };
+const orderBody = { customer_id: 77, payment_method: "bkash", items: [{ product_id: 9002, quantity: 1 }] };
+check("order for somebody else's customer id refused", (await post(`${OPEN}/api/orders`, orderBody)).status === 403);
+check("a made-up Authorization header does not get around it", (await post(`${OPEN}/api/orders`, orderBody, fake)).status === 403);
+const me = await (await post(`${OPEN}/api/customers`, { name: "Rehearsal Buyer", phone: "00000000055" })).json();
+const placed = await post(`${OPEN}/api/orders`, { ...orderBody, customer_id: me.id, order_token: me.order_token });
+check("the normal checkout order still works", placed.status === 201, placed.status);
+const rawCount = (await (await fetch(`${OPEN}/api/products`, { headers: fake })).json()).length;
+check("a made-up Authorization header sees only the public catalog", rawCount === list.length, `${rawCount} of ${list.length}`);
+const login = (password) => post(`${OPEN}/api/admin/login`, { password });
+const good = await login("rehearsal-password"); const session = (await good.json()).token;
+check("admin signs in", good.status === 200 && /^v2\./.test(session));
+check("admin sees customers, a visitor does not", (await fetch(`${OPEN}/api/customers`, { headers: { authorization: `Bearer ${session}` } })).status === 200 && (await fetch(`${OPEN}/api/customers`)).status === 401);
+const tries = await Promise.all(Array.from({ length: 12 }, () => login("wrong").then((r) => r.status)));
+check("five wrong passwords, then a wait", tries.filter((s) => s === 401).length === 5 && tries.filter((s) => s === 429).length === 7, tries.join(" "));
+check("the wait holds for the right password too", (await login("rehearsal-password")).status === 429);
+const schema = await (await fetch(`${BASE}/api/db-schema`)).json();
+check("database health knows the new table step", schema.status === "ok", schema.migration);
 const known = await post(`${OPEN}/api/customers`, { name: "Someone Else", phone: "00000000077" });
 const knownText = await known.text();
 check("known phone returns nothing stored", known.status === 201 && !/Stored Rehearsal|stored@example/.test(knownText), known.status);
