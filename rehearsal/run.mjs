@@ -113,6 +113,13 @@ for (const s of [{ name: "phone", width: 390, height: 844, mobile: true, buy: "m
   check("Claude page shows four plans, each with a WhatsApp order", cards.length === 4 && cards.every((c) => c.includes("https://wa.me/8801970679938?text=Hi AIPT, I want to order Claude")), "\n   " + cards.join("\n   "));
   await fits("Claude page"); await shot(`${s.name}-4-claude`);
   await go("/products"); await until("document.querySelectorAll('[data-testid^=\"card-product-\"]').length > 0", "the products page"); await sleep(800); await fits("products page"); await shot(`${s.name}-5-products`);
+  check("footer asks for no email", await js("!document.querySelector('footer form, footer input')"));
+  await js("document.querySelector('footer').scrollIntoView()"); await sleep(500); await shot(`${s.name}-6-footer`);
+  await go("/products/google-ai-plus"); await until(tid("text-price"), "the Google AI Plus page");
+  check("Google AI Plus page price", (await js(`${tid("text-price")}.textContent`)).trim() === "৳990", await js(`${tid("text-price")}.textContent`));
+  await js("localStorage.setItem('aipt_admin','true');localStorage.setItem('aipt_admin_token','v2.1000.old')");
+  await go("/admin"); check("a finished admin session goes back to sign-in", await until(tid("input-admin-password"), "the admin sign-in form"));
+  await js("localStorage.clear()");
 }
 check("no script errors in the browser", errors.length === 0, errors.join(" || "));
 const outside = [...new Set(requested.filter((r) => /wa\.me|whatsapp/i.test(r)))];
@@ -120,4 +127,4 @@ check("nothing was sent to WhatsApp", outside.length === 0, outside.join(", "));
 check("the browser wrote nothing to the server", !requested.some((r) => r.startsWith("POST http://127.0.0.1")), requested.filter((r) => r.startsWith("POST")).join(", "));
 ws.close(); chrome.kill();
 console.log(failed ? `RESULT: ${failed} failed` : "RESULT: all passed");
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0; process.stdout.write("", () => process.exit());
