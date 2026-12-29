@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { adminSessionActive, endAdminSession } from "@/lib/admin-session";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 
@@ -60,11 +61,20 @@ function AppInner() {
   const [location] = useLocation();
   const { items, total, count, addItem, removeItem, updateQuantity, clearCart } = useCart();
   const { toast } = useToast();
-  const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem("aipt_admin") === "true");
+  const [isAdmin, setIsAdmin] = useState(() => adminSessionActive());
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location]);
+
+  // The server stops accepting an admin token when it runs out, so go back to the sign-in form then.
+  useEffect(() => {
+    if (!isAdmin) return;
+    const check = () => { if (!adminSessionActive()) handleLogout(); };
+    check();
+    const timer = setInterval(check, 60_000);
+    return () => clearInterval(timer);
+  }, [isAdmin, location]);
 
   function handleAddToCart(product: { productId: number; name: string; price_bdt: number; image_url?: string; duration_days?: number }) {
     addItem(product);
@@ -72,8 +82,7 @@ function AppInner() {
   }
 
   function handleLogout() {
-    localStorage.removeItem("aipt_admin");
-    localStorage.removeItem("aipt_admin_token");
+    endAdminSession();
     setIsAdmin(false);
   }
 

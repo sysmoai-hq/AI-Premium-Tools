@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { ordersTable, orderItemsTable, productsTable, customersTable } from "@workspace/db";
 import { ListOrdersQueryParams, CreateOrderBody, GetOrderParams, GetOrderQueryParams, UpdateOrderStatusParams, UpdateOrderStatusBody } from "@workspace/api-zod";
 import { eq, and, desc, sql } from "drizzle-orm";
-import { requireAdmin } from "../middlewares/admin-auth";
+import { isOrderTokenValid, requireAdmin } from "../middlewares/admin-auth";
 import { upsertOrder, upsertCustomer, syncInBackground } from "../services/notion-sync";
 
 async function pushOrderToNotion(orderId: number): Promise<void> {
@@ -149,7 +149,12 @@ router.get("/orders", requireAdmin, async (req, res) => {
 router.post("/orders", async (req, res) => {
   const parsed = CreateOrderBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error }); return; }
-  const { customer_id, payment_method, payment_ref, notes, items } = parsed.data;
+  const { customer_id, order_token, payment_method, payment_ref, notes, items } = parsed.data;
+
+  if (!req.isAdmin && !isOrderTokenValid(customer_id, order_token)) {
+    res.status(403).json({ error: "Please fill in your details again before ordering" });
+    return;
+  }
 
   if (items.length === 0) {
     res.status(400).json({ error: "Order must contain at least one item" });

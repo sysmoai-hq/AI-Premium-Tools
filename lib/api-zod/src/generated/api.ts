@@ -267,6 +267,12 @@ export const createOrderBodyItemsItemQuantityMax = 100;
 
 export const CreateOrderBody = zod.object({
   customer_id: zod.number(),
+  order_token: zod
+    .string()
+    .optional()
+    .describe(
+      "The `order_token` returned with the customer. Required unless an admin places the order.",
+    ),
   payment_method: zod.enum(["bkash", "nagad", "bank_transfer"]),
   payment_ref: zod.string().optional(),
   notes: zod.string().optional(),
@@ -368,6 +374,12 @@ export const ListCustomersResponseItem = zod.object({
   university: zod.string().optional(),
   order_count: zod.number().optional(),
   total_spent_bdt: zod.number().optional(),
+  order_token: zod
+    .string()
+    .optional()
+    .describe(
+      "Returned only when a customer is created: proof needed to place an order for this customer.",
+    ),
   created_at: zod.string(),
 });
 export const ListCustomersResponse = zod.array(ListCustomersResponseItem);
@@ -411,6 +423,12 @@ export const GetCustomerResponse = zod.object({
   university: zod.string().optional(),
   order_count: zod.number().optional(),
   total_spent_bdt: zod.number().optional(),
+  order_token: zod
+    .string()
+    .optional()
+    .describe(
+      "Returned only when a customer is created: proof needed to place an order for this customer.",
+    ),
   created_at: zod.string(),
 });
 

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useSeo } from "@/hooks/use-seo";
-import { adminLogin } from "@workspace/api-client-react";
+import { adminLogin, ApiError } from "@workspace/api-client-react";
 
 interface AdminLoginProps {
   onLogin: () => void;
@@ -38,8 +38,11 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
       localStorage.setItem("aipt_admin", "true");
       onLogin();
       toast({ title: "Welcome, Admin!", description: "You are now logged in." });
-    } catch {
-      toast({ title: "Incorrect password", description: "Please try again.", variant: "destructive" });
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      if (status === 401) toast({ title: "Incorrect password", description: "Please try again.", variant: "destructive" });
+      else if (status === 429) toast({ title: "Too many attempts", description: "Please wait 15 minutes, then try again.", variant: "destructive" });
+      else toast({ title: "Sign-in is not available", description: "Please try again in a few minutes.", variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
