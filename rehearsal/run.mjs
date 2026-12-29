@@ -63,11 +63,13 @@ for (const s of [{ name: "phone", width: 390, height: 844, mobile: true, buy: "m
   await go("/products/chatgpt-go");
   if (!(await until(tid(s.buy), "the product page"))) continue;
   check("product price", (await js(`${tid("text-price")}.textContent`)).trim() === "৳1,299");
+  check("product page does not say the method comes after payment", !(await js("/confirmed after payment/i.test(document.body.innerText)")));
   await fits("product page"); await shot(`${s.name}-1-product`);
   await press(tid(s.buy), "Buy Now");
   if (!(await until(tid("btn-whatsapp-order"), "the WhatsApp order page"))) continue;
   check("Buy Now lands on /checkout", (await js("location.pathname")) === "/checkout");
   check("no payment form and no payment number", await js(`!${tid("input-payment-ref")} && !${tid("btn-place-order")} && !/01970679938/.test(document.querySelector('main, #root').innerText.split('Contact')[0])`));
+  check("no line on the page says the method comes after payment", !(await js("/confirmed after payment/i.test(document.body.innerText)")));
   check("asks not to pay first", await js("/don't send money before we reply/i.test(document.body.innerText)"));
   const href = new URL(await js(`${tid("btn-whatsapp-order")}.href`));
   const text = href.searchParams.get("text"); const ref = await js(`${tid("text-order-ref")}.textContent`);
