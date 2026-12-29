@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import {
   MessageCircle,
@@ -14,11 +13,7 @@ import {
   Instagram,
   Youtube,
   Send,
-  ArrowRight,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 import { WHATSAPP_URL, WHATSAPP_HOURS } from "@/config/contact";
 import { useListCategories } from "@workspace/api-client-react";
 
@@ -46,18 +41,6 @@ const SOCIALS = [
 
 export default function Footer() {
   const { data: categories = [] } = useListCategories();
-  const { toast } = useToast();
-  const [email, setEmail] = useState("");
-
-  function subscribe(e: React.FormEvent) {
-    e.preventDefault();
-    if (!email.includes("@")) {
-      toast({ title: "Invalid email", description: "Please enter a valid email address.", variant: "destructive" });
-      return;
-    }
-    toast({ title: "You're in 🎉", description: `We'll send AI deals to ${email} once a week. No spam.` });
-    setEmail("");
-  }
 
   return (
     <footer className="mt-20" style={{ position: "relative" }}>
@@ -92,7 +75,7 @@ export default function Footer() {
       <div className="bg-muted/30">
         <div className="max-w-6xl mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-10">
-            {/* Brand + socials + newsletter (4 cols) */}
+            {/* Brand + socials (4 cols) */}
             <div className="md:col-span-4">
               <div className="flex items-center gap-2.5 mb-3">
                 <div
@@ -121,32 +104,6 @@ export default function Footer() {
                 Bangladesh's most affordable store for premium AI subscriptions. We pay the foreign card so students,
                 freelancers and creators here can use ChatGPT, Claude, Midjourney and more — at fair BDT pricing.
               </p>
-
-              {/* Newsletter */}
-              <div className="mb-5">
-                <div className="font-semibold text-sm mb-2">Get weekly AI deals & tips</div>
-                <form onSubmit={subscribe} className="flex gap-2">
-                  <Input
-                    type="email"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="you@email.com"
-                    className="h-10 rounded-full bg-background"
-                    data-testid="input-newsletter-email"
-                    required
-                  />
-                  <Button
-                    type="submit"
-                    size="icon"
-                    className="rounded-full h-10 w-10 shrink-0"
-                    aria-label="Subscribe"
-                    data-testid="btn-newsletter-subscribe"
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </form>
-                <div className="text-xs text-muted-foreground mt-1.5">No spam. Unsubscribe any time.</div>
-              </div>
 
               {/* Socials */}
               <div className="flex items-center gap-2">
