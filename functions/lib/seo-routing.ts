@@ -1,6 +1,7 @@
 import { GUIDE_CATEGORIES, GUIDE_NEEDS, GUIDE_TOOLS } from "./ai-tools-guide-routes";
 import { GUIDE_BASE, guideMeta } from "./ai-tools-guide-seo";
 import { isCommerciallyValidProduct } from "./commercial-policy";
+import { PRICE_GUIDES, PRICE_GUIDE_BY_PATH, type PriceGuide, priceSentence, pricedPlans } from "./price-guides";
 import { bdtPrice, productSeo } from "./product-seo";
 import { isKnownProductSlug, loadSlugOwners, ownedSlug, slugOwnersFromRows } from "./product-slugs";
 
@@ -119,6 +120,8 @@ const GUIDE_SITEMAP_PATHS = [
   ...Object.keys(GUIDE_NEEDS).map((key) => `${GUIDE_BASE}/need/${key}`),
 ];
 
+const PRICE_GUIDE_SITEMAP_PATHS = PRICE_GUIDES.map((guide) => guide.path);
+
 const GUIDE_TABLES = { category: GUIDE_CATEGORIES, need: GUIDE_NEEDS, tool: GUIDE_TOOLS } as const;
 
 const GUIDE_HUB_LINK: FallbackLink = { href: GUIDE_BASE, label: "AI Tools Guide" };
@@ -181,7 +184,11 @@ type Fallback = {
   breadcrumb?: FallbackLink[];
   /** Page-specific list, e.g. every sellable product on /products. */
   links?: FallbackLink[];
+  sections?: FallbackSection[];
 };
+
+/** A headed block of plain text after the links, e.g. a price guide's plan notes or questions. */
+type FallbackSection = { heading: string; items: string[] };
 
 type Resolved = {
   status: 200 | 404;
@@ -228,6 +235,9 @@ export function renderFallback(fallback: Fallback, description: string): string 
   if (fallback.detail) parts.push(`<p>${escapeHtml(fallback.detail)}</p>`);
   if (fallback.links?.length) parts.push(`<ul>${fallback.links.map((l) => `<li>${anchor(l)}${l.note ? ` ${escapeHtml(l.note)}` : ""}</li>`).join("")}</ul>`);
   parts.push(`<nav aria-label="Site">${SITE_LINKS.map(anchor).join(" · ")}</nav>`);
+  // Sections go before the site links, which stay last.
+  const sections = (fallback.sections ?? []).map((s) => `<h2>${escapeHtml(s.heading)}</h2>${s.items.map((i) => `<p>${escapeHtml(i)}</p>`).join("")}`);
+  parts.splice(-1, 0, ...sections);
   return `<main style="max-width:48rem;margin:0 auto;padding:1.5rem 1rem;font-family:system-ui,sans-serif;line-height:1.5">${parts.join("")}</main>`;
 }
 
@@ -315,7 +325,40 @@ async function staticPageFallback(db: D1Database, pathname: string, meta: PageMe
   }
 }
 
+/** A price guide: its text always, its prices from the governed rows (left out, never guessed, if D1 is slow or down). */
+async function priceGuidePage(db: D1Database, guide: PriceGuide): Promise<Resolved> {
+  let products: Array<{ name: string; price_bdt: number; slug: string }> = [];
+  try {
+    products = (await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS)).map(({ row, path }) => ({ ...row, slug: path.slice("/products/".length) }));
+  } catch (err) {
+    console.error("[aipt-seo] price guide prices failed or timed out (D1); serving the page without them", guide.path, err);
+  }
+  const plans = pricedPlans(guide, products);
+  return {
+    status: 200,
+    meta: { title: guide.title, description: guide.description, index: true },
+    canonicalPath: guide.path,
+    fallback: {
+      heading: guide.heading,
+      detail: priceSentence(plans),
+      breadcrumb: [
+        { href: "/", label: "Home" },
+        { href: "/products", label: "Products" },
+      ],
+      links: plans.map((plan) => ({ href: `/products/${plan.slug}`, label: `${plan.name}: ${bdtPrice(plan.price_bdt)}` })),
+      sections: [
+        ...plans.map((plan) => ({ heading: plan.name, items: [plan.en, plan.bn] })),
+        { heading: guide.bnHeading, items: [guide.bnIntro] },
+        ...guide.questions.map(({ q, a }) => ({ heading: q, items: [a] })),
+      ],
+    },
+  };
+}
+
 async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> {
+  const priceGuide = PRICE_GUIDE_BY_PATH.get(pathname);
+  if (priceGuide) return priceGuidePage(db, priceGuide);
+
   const known = STATIC_PAGES[pathname];
   if (known) {
     return {
@@ -408,7 +451,7 @@ async function sitemap(db: D1Database): Promise<Response> {
   const body =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    [...SITEMAP_PATHS, ...GUIDE_SITEMAP_PATHS, ...productPaths].map((p) => `  <url><loc>${escapeXml(SITE_ORIGIN + p)}</loc></url>`).join("\n") +
+    [...SITEMAP_PATHS, ...PRICE_GUIDE_SITEMAP_PATHS, ...GUIDE_SITEMAP_PATHS, ...productPaths].map((p) => `  <url><loc>${escapeXml(SITE_ORIGIN + p)}</loc></url>`).join("\n") +
     `\n</urlset>\n`;
   return new Response(body, {
     headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" },
