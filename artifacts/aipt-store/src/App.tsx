@@ -10,6 +10,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { adminSessionActive, endAdminSession } from "@/lib/admin-session";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
+import { PRICE_GUIDES } from "../../../functions/lib/price-guides";
 
 // Eagerly loaded — needed for first paint
 import Home from "@/pages/home";
@@ -34,6 +35,7 @@ const GuideTasks = lazy(() => import("@/pages/ai-tools-guide/tasks"));
 const GuideCategory = lazy(() => import("@/pages/ai-tools-guide/category"));
 const GuideNeed = lazy(() => import("@/pages/ai-tools-guide/need"));
 const GuideTool = lazy(() => import("@/pages/ai-tools-guide/tool"));
+const PriceGuidePage = lazy(() => import("@/pages/price-guide"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 const AdminLogin = lazy(() => import("@/pages/admin/login"));
 const AdminDashboard = lazy(() => import("@/pages/admin/dashboard"));
@@ -120,6 +122,11 @@ function AppInner() {
           <Route path="/ai-tools-guide/category/:key" component={GuideCategory} />
           <Route path="/ai-tools-guide/need/:key" component={GuideNeed} />
           <Route path="/ai-tools-guide/tool/:slug" component={GuideTool} />
+
+          {/* "X price in Bangladesh" pages (functions/lib/price-guides.ts) */}
+          {PRICE_GUIDES.map((guide) => (
+            <Route key={guide.path} path={guide.path}><PriceGuidePage guide={guide} /></Route>
+          ))}
 
           {/* Admin routes */}
           <Route path="/admin">
