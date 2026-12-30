@@ -3,6 +3,7 @@ import { GUIDE_BASE, guideMeta } from "./ai-tools-guide-seo";
 import { isCommerciallyValidProduct } from "./commercial-policy";
 import { PRICE_GUIDES, PRICE_GUIDE_BY_PATH, type PriceGuide, priceSentence, pricedPlans } from "./price-guides";
 import { bdtPrice, productSeo } from "./product-seo";
+import { type WithdrawnPlan, withdrawnHeading, withdrawnPlanByName, withdrawnPlanBySlug, withdrawnSeo } from "./withdrawn-plans";
 import { isKnownProductSlug, loadSlugOwners, ownedSlug, slugOwnersFromRows } from "./product-slugs";
 
 /**
@@ -249,12 +250,12 @@ function redirect(location: string): Response {
   return new Response(null, { status: 301, headers: { location, "cache-control": "public, max-age=3600" } });
 }
 
-async function loadSellableProduct(db: D1Database, id: number): Promise<ProductRow | null> {
+async function loadProduct(db: D1Database, id: number): Promise<ProductRow | null> {
   const row = await db
     .prepare("SELECT id, name, price_bdt, is_active, commercial_state FROM products WHERE id = ?")
     .bind(id)
     .first<ProductRow>();
-  return row && isCommerciallyValidProduct(row) ? row : null;
+  return row;
 }
 
 /**
@@ -285,6 +286,27 @@ function productPage(row: { name: string; price_bdt: number }, canonicalPath: st
         { href: "/products", label: "Products" },
       ],
     },
+  };
+}
+
+/** A plan its maker stopped selling: the explanation always, the alternatives with prices unless D1 is slow or down. */
+async function withdrawnPage(db: D1Database, plan: WithdrawnPlan): Promise<Resolved> {
+  let links: FallbackLink[] | undefined;
+  try {
+    const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);
+    links = plan.alternatives.flatMap((slug) =>
+      products
+        .filter(({ path }) => path === `/products/${slug}`)
+        .map(({ row, path }) => ({ href: path, label: `${row.name}: ${bdtPrice(row.price_bdt)}` })),
+    );
+  } catch (err) {
+    console.error("[aipt-seo] alternatives failed or timed out (D1); serving the page without them", err);
+  }
+  return {
+    status: 200,
+    meta: { ...withdrawnSeo(plan), index: true },
+    canonicalPath: `/products/${plan.slug}`,
+    fallback: { heading: withdrawnHeading(plan), detail: plan.bn, links, breadcrumb: [{ href: "/", label: "Home" }, { href: "/products", label: "Products" }] },
   };
 }
 
@@ -376,8 +398,11 @@ async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> 
   // /products/01 etc. are 404 so they can never become duplicate indexable URLs.
   const product = /^\/products\/([1-9]\d{0,9})$/.exec(pathname);
   if (product) {
-    const row = await loadSellableProduct(db, Number(product[1]));
-    if (!row) return NOT_FOUND;
+    const row = await loadProduct(db, Number(product[1]));
+    if (!row || !isCommerciallyValidProduct(row)) {
+      const plan = row && withdrawnPlanByName(row.name);
+      return plan ? { ...NOT_FOUND, redirectPath: `/products/${plan.slug}` } : NOT_FOUND;
+    }
     const slug = ownedSlug(row, await loadSlugOwners(db));
     const page = productPage(row, `/products/${slug ?? row.id}`);
     return slug ? { ...page, redirectPath: `/products/${slug}` } : page;
@@ -387,6 +412,8 @@ async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> 
   const slugged = /^\/products\/([a-z0-9-]+)$/.exec(pathname);
   if (slugged) {
     const slug = slugged[1];
+    const withdrawn = withdrawnPlanBySlug(slug);
+    if (withdrawn) return withdrawnPage(db, withdrawn);
     const row = isKnownProductSlug(slug) ? (await loadSlugOwners(db)).get(slug) : undefined;
     return row ? productPage(row, `/products/${slug}`) : NOT_FOUND;
   }

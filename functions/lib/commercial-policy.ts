@@ -283,7 +283,6 @@ export const AIPT_COMMERCIAL_RULES: readonly CommercialRule[] = [
   { id: "claude-team-standard", pattern: /^Claude Team.*Seat$/i, whereSql: "name LIKE 'Claude Team%Seat%'", priceBdt: 4290, state: "AUTHORIZED_SEAT", planType: "monthly", deliveryType: "provider_workspace_seat", featured: false, minQuantity: 2, canonicalName: "Claude Team Standard — Workspace Seat" },
 
   { id: "google-ai-pro", pattern: /^Google AI Pro(?: \(Gemini Advanced\))?(?:.*Personal)?$/i, whereSql: "name LIKE 'Google AI Pro%'", priceBdt: 3390, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: true, minQuantity: 1 },
-  { id: "supergrok", pattern: /^SuperGrok(?! Lite).*Personal$/i, whereSql: "name LIKE 'SuperGrok%Personal%' AND name NOT LIKE '%Lite%'", priceBdt: 5090, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
 
   { id: "perplexity-pro", pattern: /^Perplexity Pro.*Personal$/i, whereSql: "name LIKE 'Perplexity Pro%Personal%'", priceBdt: 3390, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: true, minQuantity: 1 },
   { id: "perplexity-max", pattern: /^Perplexity Max.*Personal$/i, whereSql: "name LIKE 'Perplexity Max%Personal%'", priceBdt: 33590, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
@@ -307,8 +306,6 @@ export const AIPT_COMMERCIAL_RULES: readonly CommercialRule[] = [
 
   { id: "github-copilot-pro", pattern: /^GitHub Copilot Pro(?!\+).*Personal$/i, whereSql: "name LIKE 'GitHub Copilot Pro%Personal%' AND name NOT LIKE '%Pro+%'", priceBdt: 1990, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
   { id: "github-copilot-pro-plus", pattern: /^GitHub Copilot Pro\+.*Personal$/i, whereSql: "name LIKE 'GitHub Copilot Pro+%Personal%'", priceBdt: 6590, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
-  { id: "cursor-pro", pattern: /^Cursor Pro(?!\+).*Personal$/i, whereSql: "name LIKE 'Cursor Pro%Personal%' AND name NOT LIKE '%Pro+%'", priceBdt: 3390, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
-  { id: "cursor-pro-plus", pattern: /^Cursor Pro\+.*Personal$/i, whereSql: "name LIKE 'Cursor Pro+%Personal%'", priceBdt: 10090, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
   { id: "replit-core", pattern: /^Replit Core.*Personal$/i, whereSql: "name LIKE 'Replit Core%Personal%'", priceBdt: 3390, state: "CUSTOMER_OWNED", planType: "monthly", deliveryType: "customer_account_activation", featured: false, minQuantity: 1 },
 
   ...AIPT_CATALOG_ADDITIONS_2026_12_14,
