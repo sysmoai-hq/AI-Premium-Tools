@@ -267,6 +267,27 @@ function productPage(row: { name: string; price_bdt: number }, canonicalPath: st
   };
 }
 
+/** A plan its maker stopped selling: the explanation always, the alternatives with prices unless D1 is slow or down. */
+async function withdrawnPage(db: D1Database, plan: WithdrawnPlan): Promise<Resolved> {
+  let links: FallbackLink[] | undefined;
+  try {
+    const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);
+    links = plan.alternatives.flatMap((slug) =>
+      products
+        .filter(({ path }) => path === `/products/${slug}`)
+        .map(({ row, path }) => ({ href: path, label: `${row.name}: ${bdtPrice(row.price_bdt)}` })),
+    );
+  } catch (err) {
+    console.error("[aipt-seo] alternatives failed or timed out (D1); serving the page without them", err);
+  }
+  return {
+    status: 200,
+    meta: { ...withdrawnSeo(plan), index: true },
+    canonicalPath: `/products/${plan.slug}`,
+    fallback: { heading: withdrawnHeading(plan), detail: plan.bn, links, breadcrumb: [{ href: "/", label: "Home" }, { href: "/products", label: "Products" }] },
+  };
+}
+
 /** The /products list is optional content: if D1 is slower than this, the page is served without it. */
 export const PRODUCTS_LIST_TIMEOUT_MS = 300;
 
@@ -289,27 +310,6 @@ async function staticPageFallback(db: D1Database, pathname: string, meta: PageMe
     console.error("[aipt-seo] /products fallback list failed or timed out (D1); serving the page without it", err);
     return { heading: meta.heading };
   }
-}
-
-/** A plan its maker stopped selling: the explanation always, the alternatives with prices unless D1 is slow or down. */
-async function withdrawnPage(db: D1Database, plan: WithdrawnPlan): Promise<Resolved> {
-  let links: FallbackLink[] | undefined;
-  try {
-    const products = await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS);
-    links = plan.alternatives.flatMap((slug) =>
-      products
-        .filter(({ path }) => path === `/products/${slug}`)
-        .map(({ row, path }) => ({ href: path, label: `${row.name}: ${bdtPrice(row.price_bdt)}` })),
-    );
-  } catch (err) {
-    console.error("[aipt-seo] alternatives failed or timed out (D1); serving the page without them", err);
-  }
-  return {
-    status: 200,
-    meta: { ...withdrawnSeo(plan), index: true },
-    canonicalPath: `/products/${plan.slug}`,
-    fallback: { heading: withdrawnHeading(plan), detail: plan.bn, links, breadcrumb: [{ href: "/", label: "Home" }, { href: "/products", label: "Products" }] },
-  };
 }
 
 async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> {
