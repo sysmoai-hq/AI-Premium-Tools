@@ -101,6 +101,7 @@ jobs:
           - { out: 'security/admin-session-and-order-proof', keep: 'main' } # the same with #850, which it builds on
           - { out: 'fix/remove-newsletter-form', keep: 'main' }
           - { out: 'security/dependency-updates', keep: 'main' }
+          - { out: 'fix/withdraw-cursor-supergrok', keep: 'main' }
           - { out: 'seo/google-ai-price-page', keep: 'main seo/bd-price-guides price/google-ai-bangladesh' } # 858 alone
           - { out: 'seo/google-ai-price-page', keep: 'main seo/bd-price-guides' } # 855 and 858, the Google price decision
           - { out: 'seo/google-ai-price-page', keep: 'main price/google-ai-bangladesh' } # 857 and 858

@@ -28,6 +28,24 @@ for (const [path, slugs] of GUIDES) {
   const page = await (await fetch(BASE + path)).text(); const prices = slugs.map((slug) => list.find((p) => p.slug === slug)?.price_bdt);
   check(`raw ${path} has every plan's price and is in the sitemap`, prices.every((n) => n && page.includes("৳" + n.toLocaleString("en-US"))) && map.includes(path + "<"), prices.join(" "));
 }
+// Withdrawn plans (859): gone from the catalog, their addresses still answer; an order for one is refused
+const GONE = ["cursor-pro", "cursor-pro-plus", "supergrok"];
+check("262 live plans, plus Google AI Plus, minus the three withdrawn", list.length === 260, list.length);
+check("withdrawn plans are not in the list, the products page or the sitemap", !list.some((p) => /Cursor|SuperGrok/.test(p.name)) && !/Cursor Pro|SuperGrok/.test(raw) && !GONE.some((slug) => map.includes(`/products/${slug}<`)));
+for (const slug of GONE) {
+  const r = await fetch(`${BASE}/products/${slug}`); const page = await r.text();
+  check(`/products/${slug} answers and explains`, r.status === 200 && page.includes("AIPT does not sell") && /index,follow/.test(page) && !page.includes("noindex"), r.status);
+}
+const old = await fetch(`${BASE}/products/9116`, { redirect: "manual" });
+check("the old number of Cursor Pro leads to its address", old.status === 301 && (old.headers.get("location") ?? "").endsWith("/products/cursor-pro"), `${old.status} ${old.headers.get("location")}`);
+{
+  const buyer = await (await post(`${OPEN}/api/customers`, { name: "Rehearsal Buyer", phone: "00000000056" })).json();
+  const refused = await post(`${OPEN}/api/orders`, { customer_id: buyer.id, order_token: buyer.order_token, payment_method: "bkash", items: [{ product_id: 9116, quantity: 1 }] });
+  check("an order for a withdrawn plan is refused", refused.status >= 400 && refused.status < 500, refused.status);
+}
+const linked = [...new Set([...raw.matchAll(/href="(\/products\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+const broken = []; for (const path of linked) { const r = await fetch(BASE + path); if (r.status !== 200) broken.push(`${path} ${r.status}`); await r.arrayBuffer(); }
+check("every product link on the products page opens", linked.length === 260 && broken.length === 0, `${linked.length} links, broken: ${broken.join(", ") || "none"}`);
 // Google AI price step
 for (const [slug, price] of [["google-ai-plus", 990], ["google-ai-ultra-5x", 10990]]) {
   const item = list.find((p) => p.slug === slug);
@@ -124,6 +142,9 @@ for (const s of [{ name: "phone", width: 390, height: 844, mobile: true, buy: "m
   await js("document.querySelector('footer').scrollIntoView()"); await sleep(500); await shot(`${s.name}-6-footer`);
   await go("/products/google-ai-plus"); await until(tid("text-price"), "the Google AI Plus page");
   check("Google AI Plus page price", (await js(`${tid("text-price")}.textContent`)).trim() === "৳990", await js(`${tid("text-price")}.textContent`));
+  await go("/products/supergrok"); await until(tid("alternative-chatgpt-plus"), "the withdrawn SuperGrok page");
+  check("withdrawn page shows no buy button", !(await js(`!!(${tid("btn-add-to-cart")} || ${tid("mobile-btn-add")})`)) && (await js(`${tid("text-withdrawn")}.textContent`)).includes("SuperGrok"));
+  await fits("withdrawn page"); await shot(`${s.name}-8-withdrawn`);
   for (const [path, slugs] of GUIDES) {
     await go(path); await until(tid(`price-plan-${slugs.at(-1)}`), `the page ${path}`);
     const shown = await js(`[...document.querySelectorAll('[data-testid^="price-plan-"]')].map(c=>c.dataset.testid.slice(11)).join(' ')`);
