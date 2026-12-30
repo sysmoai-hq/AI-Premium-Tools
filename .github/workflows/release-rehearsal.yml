@@ -101,7 +101,7 @@ jobs:
           - { out: 'security/admin-session-and-order-proof', keep: 'main' } # the same with #850, which it builds on
           - { out: 'fix/remove-newsletter-form', keep: 'main' }
           - { out: 'security/dependency-updates', keep: 'main' }
-          - { out: 'fix/withdraw-cursor-supergrok', keep: 'main' }
+          - { out: 'fix/withdraw-cursor-supergrok', keep: 'main', squash: true }
           - { out: 'seo/google-ai-price-page', keep: 'main seo/bd-price-guides price/google-ai-bangladesh' } # 858 alone
           - { out: 'seo/google-ai-price-page', keep: 'main seo/bd-price-guides' } # 855 and 858, the Google price decision
           - { out: 'seo/google-ai-price-page', keep: 'main price/google-ai-bangladesh' } # 857 and 858
@@ -118,12 +118,19 @@ jobs:
       - name: Undo one merge
         env:
           OUT: ${{ matrix.out }}
+          SQUASH: ${{ matrix.squash }}
           KEEP: ${{ matrix.keep }}
         run: |
           git config user.name rehearsal; git config user.email rehearsal@example.invalid
           before=$(git rev-parse HEAD)
           # Undo every commit of this draft, newest first, as reverting its merge on main would.
-          git revert --no-edit $(git rev-list --no-merges "origin/$OUT" --not $(for k in $KEEP; do echo "origin/$k"; done))
+          if [ "$SQUASH" = true ]; then
+            # A squash merge is taken back as one change, not commit by commit.
+            git diff "origin/main...origin/$OUT" | git apply -R --3way --index
+            git commit -qm "undo $OUT"
+          else
+            git revert --no-edit $(git rev-list --no-merges "origin/$OUT" --not $(for k in $KEEP; do echo "origin/$k"; done))
+          fi
           git diff --stat "$before" HEAD
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
