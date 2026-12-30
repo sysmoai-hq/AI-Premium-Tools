@@ -3,6 +3,7 @@ import { GUIDE_BASE, guideMeta } from "./ai-tools-guide-seo";
 import { isCommerciallyValidProduct } from "./commercial-policy";
 import { bdtPrice, productSeo } from "./product-seo";
 import { isKnownProductSlug, loadSlugOwners, ownedSlug, slugOwnersFromRows } from "./product-slugs";
+import { homePlanLinks, productJsonLd, siblingPlanLinks, type PlanLink, type SellablePlan } from "./plan-links";
 
 /**
  * Server-side SEO routing for the storefront SPA.
@@ -177,6 +178,7 @@ type Resolved = {
   canonicalPath: string | null;
   redirectPath?: string;
   fallback?: Fallback;
+  jsonLd?: Array<Record<string, unknown>>;
 };
 
 const NOT_FOUND: Resolved = { status: 404, meta: NOT_FOUND_META, canonicalPath: null };
@@ -250,11 +252,12 @@ async function listSellableProducts(db: D1Database): Promise<Array<{ row: Produc
     .map((row) => ({ row, path: `/products/${ownedSlug(row, owners) ?? row.id}` }));
 }
 
-function productPage(row: { name: string; price_bdt: number }, canonicalPath: string): Resolved {
+function productPage(row: { id: number; name: string; price_bdt: number }, canonicalPath: string): Resolved {
   return {
     status: 200,
     meta: { ...productSeo(row), index: true },
     canonicalPath,
+    jsonLd: productJsonLd(row, canonicalPath, SITE_ORIGIN),
     fallback: {
       heading: row.name,
       detail: `Price: ${bdtPrice(row.price_bdt)} (BDT)`,
@@ -297,7 +300,7 @@ async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> 
       status: 200,
       meta: known,
       canonicalPath: known.index ? pathname : null,
-      fallback: await staticPageFallback(db, pathname, known),
+      fallback: pathname === "/" ? await homeFallback(db, known) : await staticPageFallback(db, pathname, known),
     };
   }
 
@@ -320,7 +323,7 @@ async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> 
   if (slugged) {
     const slug = slugged[1];
     const row = isKnownProductSlug(slug) ? (await loadSlugOwners(db)).get(slug) : undefined;
-    return row ? productPage(row, `/products/${slug}`) : NOT_FOUND;
+    return row ? withSiblingPlans(db, productPage(row, `/products/${slug}`)) : NOT_FOUND;
   }
 
   // Routes the SPA handles but that must never be indexed.
@@ -329,6 +332,36 @@ async function resolvePage(db: D1Database, pathname: string): Promise<Resolved> 
   }
 
   return { status: 404, meta: NOT_FOUND_META, canonicalPath: null };
+}
+
+/** Plan links are optional content: if D1 is slow or down, the page is served without them. */
+async function planLinks(db: D1Database, pick: (plans: SellablePlan[]) => PlanLink[]): Promise<PlanLink[] | undefined> {
+  try {
+    return pick(await withTimeout(listSellableProducts(db), PRODUCTS_LIST_TIMEOUT_MS));
+  } catch (err) {
+    console.error("[aipt-seo] plan links failed or timed out (D1); serving the page without them", err);
+    return undefined;
+  }
+}
+
+/** Home: the plans people look up by price, so a crawler reaches them in one step. */
+async function homeFallback(db: D1Database, meta: PageMeta): Promise<Fallback> {
+  return { heading: meta.heading ?? SITE_NAME, links: await planLinks(db, homePlanLinks) };
+}
+
+/** Product page: the same maker's other plans, so a visitor or crawler can compare them. */
+async function withSiblingPlans(db: D1Database, page: Resolved): Promise<Resolved> {
+  const { canonicalPath, fallback } = page;
+  if (!canonicalPath || !fallback) return page;
+  return { ...page, fallback: { ...fallback, links: await planLinks(db, (plans) => siblingPlanLinks(plans, canonicalPath)) } };
+}
+
+/** Must match JSON_LD_ID in artifacts/aipt-store/src/hooks/use-seo.ts, which replaces this script. */
+const JSON_LD_ID = "aipt-jsonld";
+
+/** "<" is escaped so that a name can never close the script element. */
+function jsonLdScript(data: Array<Record<string, unknown>>): string {
+  return `<script type="application/ld+json" id="${JSON_LD_ID}">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }
 
 class HeadWriter {
@@ -341,6 +374,7 @@ class HeadWriter {
       const href = escapeAttr(`${SITE_ORIGIN}${canonicalPath}`);
       tags.push(`<link rel="canonical" href="${href}" />`, `<meta property="og:url" content="${href}" />`);
     }
+    if (this.resolved.jsonLd) tags.push(jsonLdScript(this.resolved.jsonLd));
     if (tags.length) head.append(tags.join(""), { html: true });
   }
 }
