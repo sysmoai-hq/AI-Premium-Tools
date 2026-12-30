@@ -93,14 +93,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # out = what is taken back, keep = drafts whose commits stay
         include:
-          - { draft: 'fix/whatsapp-order-path', base: 'main' }
-          - { draft: 'seo/claude-price-page', base: 'main' }
-          - { draft: 'security/admin-session-and-order-proof', base: 'fix/customer-lookup-and-pages-dev-copy' }
-          - { draft: 'security/admin-session-and-order-proof', base: 'main' } # the same with #850, which it builds on
-          - { draft: 'fix/remove-newsletter-form', base: 'main' }
-          - { draft: 'price/google-ai-bangladesh', base: 'main' }
-          - { draft: 'security/dependency-updates', base: 'main' }
+          - { out: 'fix/whatsapp-order-path', keep: 'main' }
+          - { out: 'seo/claude-price-page', keep: 'main' }
+          - { out: 'security/admin-session-and-order-proof', keep: 'main fix/customer-lookup-and-pages-dev-copy' }
+          - { out: 'security/admin-session-and-order-proof', keep: 'main' } # the same with #850, which it builds on
+          - { out: 'fix/remove-newsletter-form', keep: 'main' }
+          - { out: 'security/dependency-updates', keep: 'main' }
+          - { out: 'seo/google-ai-price-page', keep: 'main seo/bd-price-guides price/google-ai-bangladesh' } # 858 alone
+          - { out: 'seo/google-ai-price-page', keep: 'main seo/bd-price-guides' } # 855 and 858, the Google price decision
+          - { out: 'seo/google-ai-price-page', keep: 'main price/google-ai-bangladesh' } # 857 and 858
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -113,13 +116,13 @@ jobs:
           cache: 'pnpm'
       - name: Undo one merge
         env:
-          DRAFT: ${{ matrix.draft }}
-          BASE: ${{ matrix.base }}
+          OUT: ${{ matrix.out }}
+          KEEP: ${{ matrix.keep }}
         run: |
           git config user.name rehearsal; git config user.email rehearsal@example.invalid
           before=$(git rev-parse HEAD)
           # Undo every commit of this draft, newest first, as reverting its merge on main would.
-          git revert --no-edit $(git rev-list --no-merges "origin/$BASE..origin/$DRAFT")
+          git revert --no-edit $(git rev-list --no-merges "origin/$OUT" --not $(for k in $KEEP; do echo "origin/$k"; done))
           git diff --stat "$before" HEAD
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck

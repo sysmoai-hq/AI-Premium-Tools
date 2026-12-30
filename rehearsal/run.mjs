@@ -21,6 +21,13 @@ check("raw /products lists every plan with its price", list.length > 200 && pric
 const claudeRaw = await (await fetch(`${BASE}/claude-price-bangladesh`)).text();
 check("raw Claude page has four priced plans", (claudeRaw.match(/<li><a href="\/products\/claude-[^"]+">[^<]+: ৳\d+<\/a><\/li>/g) ?? []).length === 4);
 check("sitemap lists the Claude page", (await (await fetch(`${BASE}/sitemap.xml`)).text()).includes("/claude-price-bangladesh<"));
+// Price pages (857, 858): in the plain HTML with every price, and in the sitemap
+const GUIDES = [["/midjourney-price-bangladesh", ["midjourney-standard", "midjourney-pro", "midjourney-mega"]], ["/chatgpt-price-bangladesh", ["chatgpt-go", "chatgpt-plus"]], ["/runway-price-bangladesh", ["runway-standard", "runway-pro"]], ["/google-ai-price-bangladesh", ["google-ai-plus", "google-ai-pro", "google-ai-ultra-5x", "google-ai-ultra-20x"]]];
+const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
+for (const [path, slugs] of GUIDES) {
+  const page = await (await fetch(BASE + path)).text(); const prices = slugs.map((slug) => list.find((p) => p.slug === slug)?.price_bdt);
+  check(`raw ${path} has every plan's price and is in the sitemap`, prices.every((n) => n && page.includes("৳" + n.toLocaleString("en-US"))) && map.includes(path + "<"), prices.join(" "));
+}
 // Google AI price step
 for (const [slug, price] of [["google-ai-plus", 990], ["google-ai-ultra-5x", 10990]]) {
   const item = list.find((p) => p.slug === slug);
@@ -117,6 +124,11 @@ for (const s of [{ name: "phone", width: 390, height: 844, mobile: true, buy: "m
   await js("document.querySelector('footer').scrollIntoView()"); await sleep(500); await shot(`${s.name}-6-footer`);
   await go("/products/google-ai-plus"); await until(tid("text-price"), "the Google AI Plus page");
   check("Google AI Plus page price", (await js(`${tid("text-price")}.textContent`)).trim() === "৳990", await js(`${tid("text-price")}.textContent`));
+  for (const [path, slugs] of GUIDES) {
+    await go(path); await until(tid(`price-plan-${slugs.at(-1)}`), `the page ${path}`);
+    const shown = await js(`[...document.querySelectorAll('[data-testid^="price-plan-"]')].map(c=>c.dataset.testid.slice(11)).join(' ')`);
+    check(`${path} shows its plans`, shown === slugs.join(" "), shown); await fits(path); await shot(`${s.name}-7${path.replaceAll("/", "-")}`);
+  }
   await js("localStorage.setItem('aipt_admin','true');localStorage.setItem('aipt_admin_token','v2.1000.old')");
   await go("/admin"); check("a finished admin session goes back to sign-in", await until(tid("input-admin-password"), "the admin sign-in form"));
   await js("localStorage.clear()");
