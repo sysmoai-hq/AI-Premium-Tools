@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { withdrawnPlanByName } from "../../../../functions/lib/withdrawn-plans";
 
 export interface CartItem {
   productId: number;
@@ -14,7 +15,9 @@ const CART_KEY = "aipt_cart";
 function loadCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const items: CartItem[] = raw ? JSON.parse(raw) : [];
+    // A cart kept from before a plan went off sale must not become an order for it.
+    return items.filter((item) => !withdrawnPlanByName(item.name));
   } catch {
     return [];
   }

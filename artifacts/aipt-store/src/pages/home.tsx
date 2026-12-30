@@ -42,7 +42,7 @@ const TOOL_CHIPS = [
   { name: "Midjourney", emoji: "🎨", delay: "animate-float-d2 animate-float-reverse", top: "28%", right: "22%", rotate: "2deg" },
   { name: "ElevenLabs", emoji: "🎙️", delay: "animate-float-d3", top: "48%", right: "4%", rotate: "-1deg" },
   { name: "Claude AI", emoji: "🧠", delay: "animate-float-d4 animate-float-reverse", top: "20%", right: "38%", rotate: "1.5deg" },
-  { name: "Cursor", emoji: "💻", delay: "animate-float-d5", top: "62%", right: "28%", rotate: "-2deg" },
+  { name: "GitHub Copilot", emoji: "💻", delay: "animate-float-d5", top: "62%", right: "28%", rotate: "-2deg" },
   { name: "Runway", emoji: "🎬", delay: "animate-float-d2", top: "78%", right: "8%", rotate: "1deg" },
   { name: "Perplexity", emoji: "🔍", delay: "animate-float-d4", top: "40%", right: "42%", rotate: "-1.5deg" },
 ];
@@ -238,7 +238,7 @@ export default function Home({ onAddToCart }: HomeProps) {
           </div>
           <p className="text-base md:text-lg leading-relaxed">
             <strong>AIPT (AI Premium Tools)</strong> is a Bangladesh-based store for premium AI subscriptions —
-            ChatGPT Plus, Claude Pro, Google AI Pro, Perplexity, Midjourney, ElevenLabs, Cursor and more.
+            ChatGPT Plus, Claude Pro, Google AI Pro, Perplexity, Midjourney, ElevenLabs, GitHub Copilot and more.
             We accept <strong>bKash, Nagad, Rocket, Upay, and bank transfer</strong> in BDT.
             After payment verification, AIPT confirms the supported activation method and expected timing, and every subscription is
             supported on WhatsApp using your order ID. AIPT operates daily 10am–11pm Bangladesh time.

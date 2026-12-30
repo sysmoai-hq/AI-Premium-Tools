@@ -20,7 +20,6 @@
     {"id":"claude-max-20x","pattern":"^Claude Max 20x.*Personal$","price_bdt":33590,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"claude-team-standard","pattern":"^Claude Team.*Seat$","official_usd_monthly":25,"price_bdt":4290,"commercial_state":"AUTHORIZED_SEAT","minimum_quantity":2,"note":"Current Claude Team Standard monthly price is $25/seat with a 2-member minimum; annual-equivalent $20 is not used for one-month activation."},
     {"id":"google-ai-pro","pattern":"^Google AI Pro","price_bdt":3390,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
-    {"id":"supergrok","pattern":"^SuperGrok(?! Lite).*Personal$","price_bdt":5090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"perplexity-pro","pattern":"^Perplexity Pro.*Personal$","price_bdt":3390,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"perplexity-max","pattern":"^Perplexity Max.*Personal$","price_bdt":33590,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"midjourney-standard","pattern":"^Midjourney Standard.*Personal$","price_bdt":5090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
@@ -37,8 +36,6 @@
     {"id":"suno-premier","pattern":"^Suno AI Premier.*Personal$","price_bdt":5090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"github-copilot-pro","pattern":"^GitHub Copilot Pro(?!\\+).*Personal$","price_bdt":1990,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"github-copilot-pro-plus","pattern":"^GitHub Copilot Pro\\+.*Personal$","price_bdt":6590,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
-    {"id":"cursor-pro","pattern":"^Cursor Pro(?!\\+).*Personal$","price_bdt":3390,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
-    {"id":"cursor-pro-plus","pattern":"^Cursor Pro\\+.*Personal$","price_bdt":10090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"replit-core","pattern":"^Replit Core.*Personal$","price_bdt":3390,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
     {"id":"three-d-ai-studio-basic","pattern":"^3D AI Studio Basic Personal$","official_usd_monthly":19,"price_bdt":3290,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1,"plan_type":"monthly","approved_at":"2026-12-14"},
     {"id":"abacus-ai-chatllm","pattern":"^Abacus\\.AI ChatLLM Personal$","official_usd_monthly":10,"price_bdt":1990,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1,"plan_type":"monthly","approved_at":"2026-12-14"},
@@ -277,6 +274,12 @@
     {"id":"wordtune-advanced","pattern":"^Wordtune Advanced Personal$","official_usd_monthly":13.99,"price_bdt":2590,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1,"plan_type":"monthly","approved_at":"2026-12-14"},
     {"id":"writesonic-starter","pattern":"^Writesonic Starter Personal$","official_usd_monthly":99,"price_bdt":16690,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1,"plan_type":"monthly","approved_at":"2026-12-14"},
     {"id":"yoodli-pro","pattern":"^Yoodli Pro Personal$","official_usd_monthly":11,"price_bdt":2090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1,"plan_type":"monthly","approved_at":"2026-12-14"}
+  ],
+  "withdrawn_note": "The maker sells these to existing subscribers only (docs.grok.com, read 2026-12-30). Taking them off sale waits for the owner's approval of this change. price_bdt is the last approved price, kept for a way back.",
+  "withdrawn_by_provider": [
+    {"id":"supergrok","pattern":"^SuperGrok(?! Lite).*Personal$","price_bdt":5090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
+    {"id":"cursor-pro","pattern":"^Cursor Pro(?!\\+).*Personal$","price_bdt":3390,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1},
+    {"id":"cursor-pro-plus","pattern":"^Cursor Pro\\+.*Personal$","price_bdt":10090,"commercial_state":"CUSTOMER_OWNED","minimum_quantity":1}
   ],
   "hold_or_confirm": [
     "ChatGPT Pro $200 / Pro 20X while new sign-ups and upgrades remain paused",

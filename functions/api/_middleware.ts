@@ -24,7 +24,6 @@ const RULES: CommercialRule[] = [
   { id: "claude-max-5x", pattern: /^Claude Max 5x.*Personal$/i, priceBdt: 16790 },
   { id: "claude-max-20x", pattern: /^Claude Max 20x.*Personal$/i, priceBdt: 33590 },
   { id: "google-ai-pro", pattern: /^Google AI Pro(?: \(Gemini Advanced\))?$/i, priceBdt: 3390, featured: true },
-  { id: "supergrok", pattern: /^SuperGrok(?! Lite).*Personal$/i, priceBdt: 5090 },
   { id: "perplexity-pro", pattern: /^Perplexity Pro.*Personal$/i, priceBdt: 3390, featured: true },
   { id: "perplexity-max", pattern: /^Perplexity Max.*Personal$/i, priceBdt: 33590 },
   { id: "midjourney-standard", pattern: /^Midjourney Standard.*Personal$/i, priceBdt: 5090, featured: true },
@@ -41,8 +40,6 @@ const RULES: CommercialRule[] = [
   { id: "suno-premier", pattern: /^Suno AI Premier.*Personal$/i, priceBdt: 5090 },
   { id: "github-copilot-pro", pattern: /^GitHub Copilot Pro(?!\+).*Personal$/i, priceBdt: 1990 },
   { id: "github-copilot-proplus", pattern: /^GitHub Copilot Pro\+.*Personal$/i, priceBdt: 6590 },
-  { id: "cursor-pro", pattern: /^Cursor Pro(?!\+).*Personal$/i, priceBdt: 3390 },
-  { id: "cursor-proplus", pattern: /^Cursor Pro\+.*Personal$/i, priceBdt: 10090 },
   { id: "replit-core", pattern: /^Replit Core.*Personal$/i, priceBdt: 3390 },
   // Plans added on 2026-12-14 come straight from the shared allow-list, so this
   // preflight and the governed public projection cannot drift for them.

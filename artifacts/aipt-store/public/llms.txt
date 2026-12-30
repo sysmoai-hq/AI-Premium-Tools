@@ -23,6 +23,7 @@
 - Team plans use provider-supported workspace seats.
 - AIPT does not offer credential-sharing plans and does not sell cracked or hacked access.
 - Plans that cannot be verified against the current pricing and access rules are held for confirmation instead of being sold automatically.
+- Cursor Pro, Cursor Pro+ and SuperGrok are not sold any more: their maker offers them to existing subscribers only.
 
 ## Plan families currently listed
 
@@ -31,7 +32,6 @@
 - Claude Pro Personal, Claude Max 5x Personal, Claude Max 20x Personal, Claude Team Standard (workspace seat)
 - Google AI Pro (Gemini Advanced)
 - Perplexity Pro Personal, Perplexity Max Personal
-- SuperGrok Standard Personal
 
 ### AI Image & Design
 - Midjourney Standard, Pro and Mega Personal
@@ -44,7 +44,6 @@
 
 ### AI Code & Dev
 - GitHub Copilot Pro and Pro+ Personal
-- Cursor Pro and Pro+ Personal
 - Replit Core Personal
 ## More plans listed (added 2026-12-14)
 

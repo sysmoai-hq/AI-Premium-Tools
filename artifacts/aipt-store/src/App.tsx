@@ -11,11 +11,13 @@ import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 
 // Eagerly loaded — needed for first paint
+import { WITHDRAWN_PLANS } from "../../../functions/lib/withdrawn-plans";
 import Home from "@/pages/home";
 
 // Lazy-loaded routes — code-split per page
 const Products = lazy(() => import("@/pages/products"));
 const ProductDetail = lazy(() => import("@/pages/product-detail"));
+const WithdrawnPlanPage = lazy(() => import("@/pages/withdrawn-plan"));
 const Cart = lazy(() => import("@/pages/cart"));
 const Checkout = lazy(() => import("@/pages/checkout"));
 const OrderSuccess = lazy(() => import("@/pages/order-success"));
@@ -90,6 +92,9 @@ function AppInner() {
           {/* Store routes */}
           <Route path="/" component={() => <Home onAddToCart={handleAddToCart} />} />
           <Route path="/products" component={() => <Products onAddToCart={handleAddToCart} />} />
+          {WITHDRAWN_PLANS.map((plan) => (
+            <Route key={plan.slug} path={`/products/${plan.slug}`}><WithdrawnPlanPage plan={plan} /></Route>
+          ))}
           <Route path="/products/:id" component={() => <ProductDetail onAddToCart={handleAddToCart} />} />
           <Route path="/cart" component={() => <Cart items={items} total={total} onRemove={removeItem} onUpdateQuantity={updateQuantity} />} />
           <Route path="/checkout" component={() => <Checkout items={items} total={total} onClearCart={clearCart} />} />
